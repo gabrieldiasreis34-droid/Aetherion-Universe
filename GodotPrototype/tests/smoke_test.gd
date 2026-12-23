@@ -13,6 +13,6 @@ func _run_smoke_test() -> void:
     assert(scene.get_node_or_null("Ground") != null, "Terreno ausente")
     assert(scene.get_node_or_null("GameHUD") != null, "HUD ausente")
     assert(get_nodes_in_group("pickup").size() == 12, "Quantidade de cristais inesperada")
-    assert(scene.get_node_or_null("FaunaAlienigena") == null, "Fauna deve estar dentro da cena procedural")
+    assert(scene.get_node_or_null("FaunaAlienigena") != null, "Criatura alienígena ausente")
     print("SMOKE TEST OK: cena, jogador, terreno, HUD e 12 cristais carregados.")
     quit()
