@@ -1,18 +1,34 @@
-# Aetherion Universe — Godot Prototype
+# Aetherion Universe — protótipo Godot 4
 
-This folder contains the separate Godot 4 prototype. The existing Unreal Engine files remain untouched.
+Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa entrega um primeiro cenário explorável e sistemas básicos locais.
 
-## Current prototype
-- Minimal 3D test scene and ground.
-- Character movement, jump, mouse/touch-drag camera look.
-- First-person / third-person camera toggle with **V**.
-- Mobile renderer baseline.
+## O que está implementado
+- Cena 3D com céu procedural, iluminação e terreno.
+- Vegetação, rochas, cristais luminosos, pequeno posto avançado e criatura alienígena construídos proceduralmente.
+- Personagem 3D com movimento, gravidade, pulo e câmera em primeira/terceira pessoa.
+- Controles: teclado WASD, Espaço, E e V no PC; joystick por toque no lado esquerdo, arraste no lado direito para olhar e botões na tela no Android.
+- HUD com planeta/setor, barras de fome e sede, contador de cristais e mensagens.
+- Coleta de cristais por proximidade.
+- Renderizador Mobile como padrão para Android; projeto 3D permanece portátil para PC.
+- GitHub Actions importa o projeto e executa a cena em modo headless.
 
-## Open on Android
-1. Install Godot 4 from the official Android download page: https://godotengine.org/download/android/
-2. Download or clone this repository to the device.
-3. In Godot, import the project from this folder: `GodotPrototype/project.godot`.
-4. Open the main scene and run the project.
+## Abrir no Android
+1. Baixe o Godot 4 para Android: https://godotengine.org/download/android/
+2. Baixe/clonar o repositório no dispositivo.
+3. Importe o projeto em GodotPrototype/project.godot.
+4. Abra a cena principal e execute.
 
-## Current limitations
-This is an initial scaffold, not a validated APK or finished game. Touchscreen movement buttons/virtual joystick, survival HUD, assets, performance profiles, PC export and multiplayer are future tasks. Test and adjust on the target Android device before treating the build as validated.
+## Controles
+| Ação | Android | PC |
+|---|---|---|
+| Mover | Arraste na área inferior/esquerda | WASD |
+| Olhar | Arraste no lado direito | Mouse |
+| Pular | Botão PULAR | Espaço |
+| Interagir/coletar | Botão USAR | E |
+| Alternar câmera | Botão CÂMERA | V |
+
+## Estado e limitações
+Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome e sede são indicadores básicos; não há ainda combate, inventário persistente, salvamento, multiplayer ou APK validado. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
+
+## Validação
+O workflow .github/workflows/godot-check.yml importa o projeto e inicia a cena em modo headless. A aprovação dessa verificação não substitui teste gráfico e de toque em um aparelho Android real.
