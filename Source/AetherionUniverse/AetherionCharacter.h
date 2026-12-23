@@ -6,10 +6,11 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class UAetherionSurvivalComponent;
 
 /**
  * Personagem base do Aetherion Universe.
- * Implementa movimentacao e alternancia entre camera em primeira e terceira pessoa.
+ * Implementa movimentacao, cameras e atributos de sobrevivencia.
  */
 UCLASS()
 class AETHERIONUNIVERSE_API AAetherionCharacter : public ACharacter
@@ -19,6 +20,9 @@ class AETHERIONUNIVERSE_API AAetherionCharacter : public ACharacter
 public:
     AAetherionCharacter();
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Survival")
+    TObjectPtr<UAetherionSurvivalComponent> SurvivalComponent;
+
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
@@ -26,6 +30,7 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+
     UFUNCTION(BlueprintCallable, Category = "Camera")
     void ToggleCameraMode();
 
