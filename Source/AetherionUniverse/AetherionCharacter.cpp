@@ -25,13 +25,6 @@ AAetherionCharacter::AAetherionCharacter()
     GetCharacterMovement()->MaxWalkSpeed = 500.0f;
 }
 
-void AAetherionCharacter::BeginPlay()
-{
-    Super::BeginPlay();
-    ToggleCameraMode();
-    ToggleCameraMode(); // Mantem o modo inicial em terceira pessoa.
-}
-
 void AAetherionCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
