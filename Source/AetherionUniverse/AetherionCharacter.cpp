@@ -1,5 +1,6 @@
 #include "AetherionCharacter.h"
 
+#include "AetherionSurvivalComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -8,6 +9,8 @@
 AAetherionCharacter::AAetherionCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
+
+    SurvivalComponent = CreateDefaultSubobject<UAetherionSurvivalComponent>(TEXT("SurvivalComponent"));
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
