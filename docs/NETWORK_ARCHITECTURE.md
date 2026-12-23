@@ -1,48 +1,48 @@
-# Networking and Persistence Architecture
+# Arquitetura de Rede e Persistência
 
-## Chosen direction
-Hybrid player-hosted sessions:
-- The active session is simulated by a player host.
-- Peers connect directly where possible; LAN is supported where practical.
-- External relay/NAT traversal services may be needed for networks that cannot establish direct connections.
-- When all players leave, save the world and close the live session.
-- When a player returns, load the latest valid checkpoint and create a new session host.
+## Direção escolhida
+Sessões híbridas hospedadas por jogadores:
+- A sessão ativa é simulada pelo jogador que atua como host.
+- Os demais jogadores se conectam diretamente quando possível; LAN será suportada quando viável.
+- Serviços externos de retransmissão e travessia de NAT poderão ser necessários em redes que não permitem conexão direta.
+- Quando todos saírem, o mundo será salvo e a sessão ativa será encerrada.
+- Quando alguém retornar, o último ponto de salvamento válido será carregado e uma nova sessão será iniciada com outro host.
 
-## Host migration flow
-1. Detect host loss using heartbeat/time-out rules.
-2. Freeze or restrict critical state-changing actions during transition.
-3. Elect an eligible peer using deterministic criteria (connectivity, stability, hardware capacity and agreed policy).
-4. Transfer the latest validated snapshot and event-log tail available to peers.
-5. Establish the new authority and reconnect clients.
-6. Validate inventory, ownership, economy and world-state invariants.
-7. Resume; if migration fails, recover from the newest valid checkpoint.
+## Processo de migração de host
+1. Detectar a queda do host por regras de sinal periódico (heartbeat) e tempo limite.
+2. Congelar ou restringir ações críticas que alterem o estado durante a transição.
+3. Eleger um jogador elegível com critérios determinísticos, como conectividade, estabilidade, capacidade do dispositivo e política acordada.
+4. Transferir a cópia de estado mais recente validada e os eventos posteriores disponíveis nos demais jogadores.
+5. Estabelecer a nova autoridade e reconectar os clientes.
+6. Validar inventários, propriedade, economia e regras de integridade do mundo.
+7. Retomar a sessão; se a migração falhar, recuperar o ponto de salvamento válido mais recente.
 
-## Consistency and anti-exploit safeguards
-- Periodic snapshots and bounded event logs.
-- Replicated or distributed recovery copies for critical state.
-- Versioned save schema and integrity checks.
-- Idempotent transaction identifiers for trades and inventory changes.
-- Server-authoritative terminology must not be used to imply a dedicated server exists; authority is temporarily assigned to the host.
-- Host authority is a trust limitation. Competitive economies and high-stakes PvP may require trusted external validation or a different architecture.
+## Consistência e proteção contra exploração
+- Cópias periódicas do estado (snapshots) e registros de eventos com tamanho limitado.
+- Cópias de recuperação replicadas ou distribuídas para dados críticos.
+- Versão do formato de salvamento e verificações de integridade.
+- Identificadores de transação idempotentes para trocas e alterações de inventário.
+- Não usar o termo “autoridade do servidor” para sugerir que existe um servidor dedicado: a autoridade é atribuída temporariamente ao host.
+- A autoridade do host é uma limitação de confiança. Economias competitivas e combates PvP de alto impacto podem exigir validação externa confiável ou outra arquitetura.
 
-## Persistence lifecycle
-- Active: host maintains authoritative session state.
-- Migration: state-changing operations are paused or restricted.
-- Dormant: all players left; persist checkpoint and close session.
-- Resume: load checkpoint, validate schema and integrity, then start a new host session.
+## Ciclo de persistência
+- **Ativa:** o host mantém o estado autoritativo da sessão.
+- **Migração:** operações que alteram o estado são pausadas ou restringidas.
+- **Inativa:** todos saíram; o ponto de salvamento é gravado e a sessão é encerrada.
+- **Retomada:** carregar o salvamento, validar formato e integridade e iniciar uma nova sessão com um host.
 
-## Known limitations
-- If the newest state exists only on the disconnected host, some recent progress may be lost.
-- Migration can require a pause and may fail if no suitable peer remains.
-- Player-hosted sessions do not provide guaranteed 24/7 simulation.
-- Cross-universe coordination, large-scale battles and voice may require external coordination services.
-- P2P does not eliminate infrastructure costs or network engineering.
+## Limitações conhecidas
+- Se o estado mais recente existir apenas no host que caiu, parte do progresso recente poderá ser perdida.
+- A migração pode exigir uma pausa e falhar se não houver outro jogador adequado.
+- Sessões hospedadas por jogadores não garantem simulação contínua 24 horas por dia.
+- Coordenação entre universos, batalhas em grande escala e voz poderão exigir serviços externos.
+- P2P não elimina custos de infraestrutura nem a complexidade de engenharia de rede.
 
-## Prototype acceptance tests
-- Host exits normally with two or more peers connected.
-- Host process is force-closed.
-- Candidate host disconnects during migration.
-- Network partitions and high latency.
-- Reconnect after dormant save.
-- Inventory/trade replay does not duplicate items or currency.
-- Save corruption falls back to a prior valid checkpoint.
+## Testes de aceitação do protótipo
+- Host encerra normalmente enquanto há dois ou mais jogadores conectados.
+- Processo do host é fechado à força.
+- O candidato a novo host desconecta durante a migração.
+- Partições de rede e latência elevada.
+- Reconexão após salvar e encerrar a sessão.
+- Repetição de transações de inventário/troca não duplica itens nem moedas.
+- Salvamento corrompido recupera a cópia válida anterior.
