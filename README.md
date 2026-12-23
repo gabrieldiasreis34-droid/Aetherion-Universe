@@ -1,42 +1,42 @@
 # Aetherion Universe
 
-A cross-platform sci-fi open-world life simulation for **Windows PC and Android**, planned around Unreal Engine 5.
+Jogo de ficção científica em mundo aberto e simulação de vida, multiplataforma para **PC com Windows e Android**, com Unreal Engine 5 como tecnologia proposta.
 
-> **Project status:** foundation and technical specification. No playable build or APK exists yet.
+> **Estado do projeto:** fundação e especificações técnicas. Ainda não existe uma versão jogável nem um APK.
 
-## Vision
-Explore persistent science-fiction worlds; live through character life stages; build settlements and organizations; interact with AI-driven characters and ecosystems; and play online through player-hosted hybrid sessions.
+## Visão do projeto
+Explorar mundos de ficção científica; acompanhar diferentes fases da vida de personagens; construir comunidades e organizações; interagir com personagens controlados por IA e ecossistemas vivos; e jogar online em sessões hospedadas pelos próprios jogadores.
 
-## Target platforms
-- Windows PC
+## Plataformas-alvo
+- PC com Windows
 - Android
 
-## Core pillars
-- Exploration: planets, moons, solar systems, stations and space travel.
-- Life simulation: character progression, needs, relationships, professions and families.
-- Living worlds: AI-driven NPCs, wildlife, ecosystems and environmental consequences.
-- Creation and economy: construction, production, trade, property and resources.
-- Player governance: guilds, alliances, governments, diplomacy and wars led by real players.
-- Combined forces: human players and AI-controlled units in the same armies.
-- Communication: text channels and voice features with moderation controls.
-- Multiplayer: player-hosted sessions with hybrid host migration and save/recovery.
+## Pilares principais
+- **Exploração:** planetas, luas, sistemas solares, estações e viagens espaciais.
+- **Simulação de vida:** evolução dos personagens, necessidades, relacionamentos, profissões e famílias.
+- **Mundos vivos:** NPCs com IA, fauna, ecossistemas e consequências ambientais.
+- **Construção e economia:** edificações, produção, comércio, propriedades e recursos.
+- **Governança dos jogadores:** guildas, alianças, governos, diplomacia e guerras lideradas por jogadores reais.
+- **Forças combinadas:** jogadores reais e unidades controladas por IA atuando nos mesmos exércitos.
+- **Comunicação:** canais de texto e recursos de voz com ferramentas de moderação.
+- **Multiplayer:** sessões hospedadas por jogadores, migração híbrida de host e salvamento/recuperação.
 
-## Networking direction
-The current design avoids operating our own dedicated game servers. Sessions are player-hosted, with direct/P2P or LAN connectivity where practical. Online connectivity may still require third-party infrastructure for NAT traversal, relays, authentication, matchmaking or voice. This design is not equivalent to a 24/7 massive persistent MMO.
+## Direção da rede
+O projeto não prevê manter uma frota própria de servidores dedicados de jogo. As sessões serão hospedadas por jogadores, usando conexão direta/P2P ou rede local (LAN) quando viável. Ainda poderão ser necessários serviços externos para atravessar NAT, retransmissão de conexão, autenticação, busca de partidas ou voz. Essa arquitetura não equivale a um MMO massivo com mundo persistente 24 horas por dia.
 
-## Development approach
-Build a small, testable vertical slice first, then expand:
-1. Project foundation and platform profiles.
-2. One small explorable environment, player character and basic interaction.
-3. NPC and wildlife simulation.
-4. Building and resource loop.
-5. Player-hosted multiplayer, persistence and host migration.
-6. Social systems, organizations and larger world simulation.
+## Estratégia de desenvolvimento
+Primeiro será criado um protótipo pequeno e testável; depois, o projeto será expandido:
+1. Fundação do projeto e configurações para cada plataforma.
+2. Um pequeno ambiente explorável, personagem e interações básicas.
+3. Simulação de NPCs e animais.
+4. Construção e ciclo de coleta de recursos.
+5. Multiplayer hospedado por jogadores, persistência e migração de host.
+6. Sistemas sociais, organizações e simulação de mundos maiores.
 
-## Documentation
-- [Project specification](docs/PROJECT_SPEC.md)
-- [Networking architecture](docs/NETWORK_ARCHITECTURE.md)
-- [Development roadmap](docs/ROADMAP.md)
+## Documentação
+- [Especificação do projeto](docs/PROJECT_SPEC.md)
+- [Arquitetura de rede](docs/NETWORK_ARCHITECTURE.md)
+- [Plano de desenvolvimento](docs/ROADMAP.md)
 
-## Important
-Performance targets, supported devices and feature scope must be validated through prototypes and real-device testing. High-end visual features will require scalable settings and platform-specific trade-offs.
+## Observação importante
+As metas de desempenho, os dispositivos compatíveis e o escopo das funcionalidades precisam ser validados por protótipos e testes em aparelhos reais. Recursos gráficos avançados exigirão configurações escaláveis e ajustes específicos para cada plataforma.
