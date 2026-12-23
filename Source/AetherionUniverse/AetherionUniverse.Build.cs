@@ -11,7 +11,8 @@ public class AetherionUniverse : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
-            "InputCore"
+            "InputCore",
+            "UMG"
         });
 
         PrivateDependencyModuleNames.AddRange(new string[]
