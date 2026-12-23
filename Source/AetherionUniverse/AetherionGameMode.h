@@ -12,4 +12,7 @@ class AETHERIONUNIVERSE_API AAetherionGameMode : public AGameModeBase
 
 public:
     AAetherionGameMode();
+
+protected:
+    virtual void BeginPlay() override;
 };
