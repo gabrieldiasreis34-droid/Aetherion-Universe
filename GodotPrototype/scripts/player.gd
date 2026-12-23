@@ -13,14 +13,13 @@ var first_person := false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if OS.has_feature("pc"):
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _update_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotate_y(-event.relative.x * mouse_sensitivity)
-        camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
-        camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+        _rotate_camera(event.relative)
     elif event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_V:
             first_person = not first_person
@@ -28,9 +27,12 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     elif event is InputEventScreenDrag:
-        rotate_y(-event.relative.x * mouse_sensitivity * 2.0)
-        camera_pivot.rotate_x(-event.relative.y * mouse_sensitivity * 2.0)
-        camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+        _rotate_camera(event.relative * 2.0)
+
+func _rotate_camera(motion: Vector2) -> void:
+    rotate_y(-motion.x * mouse_sensitivity)
+    camera_pivot.rotate_x(-motion.y * mouse_sensitivity)
+    camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
@@ -49,14 +51,15 @@ func _physics_process(delta: float) -> void:
         velocity.x = direction.x * walk_speed
         velocity.z = direction.z * walk_speed
     else:
-        velocity.x = move_toward(velocity.x, 0.0, walk_speed)
-        velocity.z = move_toward(velocity.z, 0.0, walk_speed)
+        velocity.x = move_toward(velocity.x, 0.0, walk_speed * delta)
+        velocity.z = move_toward(velocity.z, 0.0, walk_speed * delta)
 
     move_and_slide()
 
 func _update_camera() -> void:
     if first_person:
         camera.position = Vector3(0, first_person_height - camera_pivot.position.y, 0)
+        camera.rotation = Vector3.ZERO
     else:
         camera.position = Vector3(0, 0, third_person_distance)
-    camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
+        camera.look_at(global_position + Vector3(0, 1.0, 0))
