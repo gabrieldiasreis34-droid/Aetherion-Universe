@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "",
+  "Category": "Games",
+  "Description": "Jogo de ficcao cientifica em mundo aberto para PC e Android.",
+  "Modules": [
+    {
+      "Name": "AetherionUniverse",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
