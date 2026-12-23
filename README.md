@@ -2,7 +2,7 @@
 
 Jogo de ficção científica em mundo aberto e simulação de vida, multiplataforma para **PC com Windows e Android**, com Unreal Engine 5 como tecnologia proposta.
 
-> **Estado do projeto:** fundação e especificações técnicas. Ainda não existe uma versão jogável nem um APK.
+> **Estado do projeto:** fundação e protótipos iniciais em C++. Ainda não existe uma versão jogável nem um APK; o código ainda não foi compilado ou validado na Unreal Engine.
 
 ## Visão do projeto
 Explorar mundos de ficção científica; acompanhar diferentes fases da vida de personagens; construir comunidades e organizações; interagir com personagens controlados por IA e ecossistemas vivos; e jogar online em sessões hospedadas pelos próprios jogadores.
@@ -28,19 +28,21 @@ O projeto não prevê manter uma frota própria de servidores dedicados de jogo.
 Primeiro será criado um protótipo pequeno e testável; depois, o projeto será expandido:
 1. Fundação do projeto e configurações para cada plataforma.
 2. Um pequeno ambiente explorável, personagem e interações básicas.
-3. Simulação de NPCs e animais.
-4. Construção e ciclo de coleta de recursos.
-5. Multiplayer hospedado por jogadores, persistência e migração de host.
-6. Sistemas sociais, organizações e simulação de mundos maiores.
+3. Necessidades do personagem e ciclo inicial de sobrevivência.
+4. Simulação de NPCs e animais.
+5. Construção e ciclo de coleta de recursos.
+6. Multiplayer hospedado por jogadores, persistência e migração de host.
+7. Sistemas sociais, organizações e simulação de mundos maiores.
 
 ## Documentação
 - [Especificação do projeto](docs/PROJECT_SPEC.md)
 - [Arquitetura de rede](docs/NETWORK_ARCHITECTURE.md)
 - [Plano de desenvolvimento](docs/ROADMAP.md)
 - [Preparação da Unreal Engine](docs/SETUP_UNREAL.md)
+- [Sistema de sobrevivência](docs/SURVIVAL_SYSTEM.md)
 
 ## Estrutura técnica inicial
-O repositório também contém um descritor `.uproject`, um módulo C++ mínimo, arquivos de compilação e configurações iniciais. Essa estrutura ainda precisa ser aberta, associada a uma versão instalada da Unreal Engine e compilada para ser considerada validada.
+O repositório contém um descritor .uproject, um módulo C++ e classes iniciais para personagem, cenário de teste e atributos de sobrevivência. Essa estrutura ainda precisa ser aberta, associada a uma versão instalada da Unreal Engine e compilada para ser considerada validada.
 
 ## Observação importante
 As metas de desempenho, os dispositivos compatíveis e o escopo das funcionalidades precisam ser validados por protótipos e testes em aparelhos reais. Recursos gráficos avançados exigirão configurações escaláveis e ajustes específicos para cada plataforma.
