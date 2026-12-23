@@ -26,6 +26,7 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+    UFUNCTION(BlueprintCallable, Category = "Camera")
     void ToggleCameraMode();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
