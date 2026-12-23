@@ -1,66 +1,66 @@
-# Project Specification
+# Especificação do Projeto
 
-## Product
-**Aetherion Universe** is a cross-platform science-fiction open-world game combining exploration, life simulation, construction, economy, social organization and multiplayer.
+## Produto
+**Aetherion Universe** é um jogo de ficção científica em mundo aberto, multiplataforma, que combina exploração, simulação de vida, construção, economia, organização social e multiplayer.
 
-## Platforms and rendering
-- Initial targets: Windows PC and Android.
-- Unreal Engine 5 is the proposed engine; the exact version and Android toolchain must be pinned after environment validation.
-- Use scalable quality tiers and platform-specific rendering profiles.
-- Do not assume desktop rendering features or performance are available on Android.
-- Camera: first-person and third-person, switchable where gameplay permits.
+## Plataformas e renderização
+- Plataformas iniciais: PC com Windows e Android.
+- Unreal Engine 5 é a engine proposta; a versão exata e as ferramentas para Android serão definidas após validar o ambiente de desenvolvimento.
+- Usar níveis de qualidade gráfica escaláveis e configurações específicas para cada plataforma.
+- Não presumir que recursos gráficos ou desempenho do PC estarão disponíveis no Android.
+- Câmera em primeira e terceira pessoa, com alternância quando possível.
 
-## World simulation
-- Separate universes/instances containing star systems, stars, planets, moons and space locations.
-- Planetary biomes may include oceans, deserts, forests, mountains and alien environments.
-- Exploration includes stations, asteroids, comets and other space phenomena.
-- World events and player actions can leave persistent consequences within the saved universe.
+## Simulação do mundo
+- Universos/instâncias separados, contendo sistemas estelares, estrelas, planetas, luas e regiões espaciais.
+- Biomas planetários como oceanos, desertos, florestas, montanhas e ambientes alienígenas.
+- Exploração de estações, asteroides, cometas e outros fenômenos espaciais.
+- Eventos do mundo e ações dos jogadores podem deixar consequências persistentes no universo salvo.
 
-## Characters and society
-- Multiple humanoid and alien species.
-- Character life stages, needs, health, food, water and rest.
-- Skills, professions, personality, relationships, families and descendants.
-- Housing, property, culture and social customs.
+## Personagens e sociedade
+- Diversas espécies humanoides e alienígenas.
+- Fases da vida, necessidades, saúde, alimentação, água e descanso.
+- Habilidades, profissões, personalidade, relacionamentos, famílias e descendentes.
+- Moradia, propriedades, cultura e costumes sociais.
 
-## AI and ecology
-- NPC routines, memory, personality, work, trade and social behavior.
-- AI-controlled military and support units.
-- Terrestrial, aquatic, aerial and alien wildlife.
-- Feeding, hunting, reproduction, growth, aging, migration and territorial behavior.
-- Ecosystem changes caused by environmental events and player activity.
+## IA e ecologia
+- Rotinas, memória, personalidade, trabalho, comércio e comportamento social dos NPCs.
+- Unidades militares e de apoio controladas por IA.
+- Fauna terrestre, aquática, aérea e alienígena.
+- Alimentação, caça, reprodução, crescimento, envelhecimento, migração e comportamento territorial.
+- Mudanças nos ecossistemas causadas por eventos ambientais e atividades dos jogadores.
 
-## Construction, technology and economy
-- Homes, settlements, cities, bases, stations, factories, farms and guild structures.
-- Spacecraft, fighters, transports, cargo ships, ground vehicles, robots and drones.
-- Customization, upgrades, fuel, maintenance and repair.
-- Player trade, businesses, jobs, wages, property, resource extraction, production, taxes and market simulation.
+## Construção, tecnologia e economia
+- Casas, comunidades, cidades, bases, estações, fábricas, fazendas e estruturas de guildas.
+- Naves espaciais, caças, transportes, cargueiros, veículos terrestres, robôs e drones.
+- Personalização, melhorias, combustível, manutenção e reparos.
+- Comércio entre jogadores, empresas, empregos, salários, propriedades, extração e produção de recursos, impostos e simulação de mercado.
 
-## Organizations, governance and conflict
-- Guilds, alliances, governments, empires, territories, fleets and armies.
-- Player organization leaders and political officeholders are real players.
-- Governance may include laws, appointments, diplomacy, treaties, taxes, war and peace.
-- Armies can combine real player characters with AI-controlled NPC units.
-- Conflict may affect settlements, infrastructure, planets, routes, markets and ecosystems.
-- Destruction and recovery must be represented as persistent world-state changes, not merely visual effects.
+## Organizações, governança e conflitos
+- Guildas, alianças, governos, impérios, territórios, frotas e exércitos.
+- Líderes de organizações e ocupantes de cargos políticos serão jogadores reais.
+- A governança poderá incluir leis, nomeações, diplomacia, tratados, impostos, guerra e paz.
+- Exércitos poderão combinar personagens de jogadores reais com unidades NPC controladas por IA.
+- Conflitos poderão afetar comunidades, infraestrutura, planetas, rotas, mercados e ecossistemas.
+- Destruição e recuperação deverão ser registradas como mudanças persistentes no estado do mundo, não apenas como efeitos visuais.
 
-## Communication
-- Text: private messages, groups, guild, alliance, planet, system, universe and war channels.
-- Voice: private/group calls, proximity voice and organization/operation channels.
-- Moderation: volume controls, mute, block, report and moderation tools.
+## Comunicação
+- Texto: mensagens privadas, grupos e canais de guilda, aliança, planeta, sistema, universo e guerra.
+- Voz: chamadas privadas/em grupo, voz por proximidade e canais de organizações/operações.
+- Moderação: controles de volume, silenciar, bloquear, denunciar e ferramentas de moderação.
 
-## Multiplayer constraints
-- Preferred model: player-hosted sessions, direct/P2P and LAN when feasible.
-- No first-party dedicated game-server fleet is planned.
-- Third-party relay, NAT traversal, authentication, matchmaking or voice services may still be required.
-- Host migration and persistence require explicit consistency, security and recovery design.
-- A player-hosted architecture has limits: no guaranteed 24/7 availability, host authority risks, bandwidth limits and finite session scale.
+## Limitações do multiplayer
+- Modelo preferencial: sessões hospedadas por jogadores, conexão direta/P2P e LAN quando viável.
+- Não está planejada uma frota própria de servidores dedicados de jogo.
+- Ainda poderão ser necessários serviços externos de retransmissão, travessia de NAT, autenticação, busca de partidas ou voz.
+- Migração de host e persistência exigem projeto explícito de consistência, segurança e recuperação.
+- A arquitetura hospedada por jogadores tem limites: não garante disponibilidade 24/7, há riscos de autoridade do host, limites de banda e escala finita por sessão.
 
-## Non-goals for the first playable milestone
-- A galaxy-scale MMO.
-- Unlimited simultaneous players.
-- Fully simulated entire planets at all times.
-- Guaranteed lossless host migration under every network failure.
-- Equal ultra-quality graphics across PC and Android.
+## Fora do escopo da primeira versão jogável
+- Um MMO de escala galáctica.
+- Quantidade ilimitada de jogadores simultâneos.
+- Simulação completa de todos os planetas o tempo todo.
+- Migração de host sem perda garantida em qualquer falha de rede.
+- Gráficos no nível máximo e idênticos no PC e no Android.
 
-## First vertical slice
-A small environment with one player character, movement, camera switching, interaction, a basic NPC, a simple creature and save/load. Multiplayer follows once the single-player simulation loop is measurable and stable.
+## Primeiro protótipo funcional
+Um ambiente pequeno com um personagem, movimentação, alternância de câmera, interação, um NPC básico, uma criatura simples e sistema de salvar/carregar. O multiplayer será adicionado depois que o ciclo de simulação para um jogador estiver mensurável e estável.
