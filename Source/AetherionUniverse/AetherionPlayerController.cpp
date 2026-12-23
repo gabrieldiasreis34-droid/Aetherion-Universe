@@ -1,7 +1,11 @@
 #include "AetherionPlayerController.h"
 
-#include "Blueprint/UserWidget.h"
 #include "AetherionHUDWidget.h"
+
+AAetherionPlayerController::AAetherionPlayerController()
+{
+    AetherionHUDWidgetClass = UAetherionHUDWidget::StaticClass();
+}
 
 void AAetherionPlayerController::BeginPlay()
 {
@@ -9,7 +13,7 @@ void AAetherionPlayerController::BeginPlay()
 
     if (IsLocalController() && AetherionHUDWidgetClass)
     {
-        if (UUserWidget* HUD = CreateWidget<UUserWidget>(this, AetherionHUDWidgetClass))
+        if (UAetherionHUDWidget* HUD = CreateWidget<UAetherionHUDWidget>(this, AetherionHUDWidgetClass))
         {
             HUD->AddToViewport(0);
         }
