@@ -37,6 +37,10 @@ Primeiro será criado um protótipo pequeno e testável; depois, o projeto será
 - [Especificação do projeto](docs/PROJECT_SPEC.md)
 - [Arquitetura de rede](docs/NETWORK_ARCHITECTURE.md)
 - [Plano de desenvolvimento](docs/ROADMAP.md)
+- [Preparação da Unreal Engine](docs/SETUP_UNREAL.md)
+
+## Estrutura técnica inicial
+O repositório também contém um descritor `.uproject`, um módulo C++ mínimo, arquivos de compilação e configurações iniciais. Essa estrutura ainda precisa ser aberta, associada a uma versão instalada da Unreal Engine e compilada para ser considerada validada.
 
 ## Observação importante
 As metas de desempenho, os dispositivos compatíveis e o escopo das funcionalidades precisam ser validados por protótipos e testes em aparelhos reais. Recursos gráficos avançados exigirão configurações escaláveis e ajustes específicos para cada plataforma.
