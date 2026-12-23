@@ -5,29 +5,59 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.003
 @export var third_person_distance: float = 4.5
 @export var first_person_height: float = 1.55
+@export var touch_move_radius: float = 110.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 
 var first_person := false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var touch_move := Vector2.ZERO
+var move_touch_index := -1
+var jump_touch_index := -1
+var move_touch_origin := Vector2.ZERO
+var jump_requested := false
 
 func _ready() -> void:
     if OS.has_feature("pc"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _update_camera()
 
-func _unhandled_input(event: InputEvent) -> void:
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+func _input(event: InputEvent) -> void:
+    var screen_size := get_viewport().get_visible_rect().size
+
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            if event.position.x < screen_size.x * 0.45 and move_touch_index == -1:
+                move_touch_index = event.index
+                move_touch_origin = event.position
+                touch_move = Vector2.ZERO
+            elif event.position.x > screen_size.x * 0.78 and event.position.y > screen_size.y * 0.72 and jump_touch_index == -1:
+                jump_touch_index = event.index
+                jump_requested = true
+        else:
+            if event.index == move_touch_index:
+                move_touch_index = -1
+                touch_move = Vector2.ZERO
+            if event.index == jump_touch_index:
+                jump_touch_index = -1
+
+    elif event is InputEventScreenDrag:
+        if event.index == move_touch_index:
+            var offset: Vector2 = event.position - move_touch_origin
+            touch_move = (offset / touch_move_radius).limit_length(1.0)
+        elif event.index != jump_touch_index and event.position.x >= screen_size.x * 0.45:
+            _rotate_camera(event.relative * 2.0)
+
+    elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         _rotate_camera(event.relative)
+
     elif event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_V:
             first_person = not first_person
             _update_camera()
         elif event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    elif event is InputEventScreenDrag:
-        _rotate_camera(event.relative * 2.0)
 
 func _rotate_camera(motion: Vector2) -> void:
     rotate_y(-motion.x * mouse_sensitivity)
@@ -38,16 +68,17 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
 
-    if Input.is_key_pressed(KEY_SPACE) and is_on_floor():
+    if (Input.is_key_pressed(KEY_SPACE) or jump_requested) and is_on_floor():
         velocity.y = jump_velocity
+    jump_requested = false
 
-    var input_dir := Vector2.ZERO
-    input_dir.x = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
-    input_dir.y = float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
-    input_dir = input_dir.normalized()
+    var keyboard_dir := Vector2.ZERO
+    keyboard_dir.x = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+    keyboard_dir.y = float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+    var input_dir := (keyboard_dir + touch_move).limit_length(1.0)
 
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-    if direction:
+    if direction.length_squared() > 0.0001:
         velocity.x = direction.x * walk_speed
         velocity.z = direction.z * walk_speed
     else:
