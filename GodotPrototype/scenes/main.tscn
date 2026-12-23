@@ -1,17 +1,18 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/world.gd" id="2_world"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.12, 0.24, 0.18, 1)
-roughness = 0.95
+albedo_color = Color(0.16, 0.24, 0.19, 1)
+roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(80, 80)
+size = Vector2(180, 180)
 material = SubResource("StandardMaterial3D_ground")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(80, 0.2, 80)
+size = Vector3(180, 0.2, 180)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.4
@@ -28,10 +29,10 @@ height = 1.8
 material = SubResource("StandardMaterial3D_player")
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.025, 0.08, 0.2, 1)
-sky_horizon_color = Color(0.22, 0.38, 0.55, 1)
+sky_top_color = Color(0.015, 0.035, 0.12, 1)
+sky_horizon_color = Color(0.18, 0.34, 0.48, 1)
 ground_bottom_color = Color(0.025, 0.035, 0.05, 1)
-ground_horizon_color = Color(0.16, 0.22, 0.28, 1)
+ground_horizon_color = Color(0.12, 0.18, 0.22, 1)
 
 [sub_resource type="Sky" id="Sky_sky"]
 sky_material = SubResource("ProceduralSkyMaterial_sky")
@@ -41,16 +42,17 @@ background_mode = 2
 sky = SubResource("Sky_sky")
 ambient_light_source = 3
 ambient_light_color = Color(0.55, 0.65, 0.8, 1)
-ambient_light_energy = 0.6
+ambient_light_energy = 0.7
 
 [node name="AetherionPrototype" type="Node3D"]
+script = ExtResource("2_world")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_world")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -25, 0)
-light_energy = 1.2
+rotation_degrees = Vector3(-52, -28, 0)
+light_energy = 1.35
 shadow_enabled = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
@@ -71,21 +73,10 @@ shape = SubResource("CapsuleShape3D_player")
 
 [node name="VisibleBody" type="MeshInstance3D" parent="Player"]
 mesh = SubResource("CapsuleMesh_player")
-position = Vector3(0, 0, 0)
 
 [node name="CameraPivot" type="Node3D" parent="Player"]
 position = Vector3(0, 1.2, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
-position = Vector3(0, 0, 4.5)
+position = Vector3(0, 0, 5)
 current = true
-
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Info" type="Label" parent="HUD"]
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 620.0
-offset_bottom = 76.0
-theme_override_font_sizes/font_size = 22
-text = "AETHERION UNIVERSE  |  PROTÓTIPO 3D"
