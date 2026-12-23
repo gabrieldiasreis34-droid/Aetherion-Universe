@@ -40,9 +40,10 @@ Primeiro será criado um protótipo pequeno e testável; depois, o projeto será
 - [Plano de desenvolvimento](docs/ROADMAP.md)
 - [Preparação da Unreal Engine](docs/SETUP_UNREAL.md)
 - [Sistema de sobrevivência](docs/SURVIVAL_SYSTEM.md)
+- [HUD de sobrevivência](docs/HUD_SURVIVAL.md)
 
 ## Estrutura técnica inicial
-O repositório contém um descritor .uproject, um módulo C++ e classes iniciais para personagem, cenário de teste e atributos de sobrevivência. Essa estrutura ainda precisa ser aberta, associada a uma versão instalada da Unreal Engine e compilada para ser considerada validada.
+O repositório contém um descritor .uproject, um módulo C++ e classes iniciais para personagem, cenário de teste, atributos de sobrevivência e HUD em C++. Essa estrutura ainda precisa ser aberta, associada a uma versão instalada da Unreal Engine e compilada para ser considerada validada.
 
 ## Observação importante
 As metas de desempenho, os dispositivos compatíveis e o escopo das funcionalidades precisam ser validados por protótipos e testes em aparelhos reais. Recursos gráficos avançados exigirão configurações escaláveis e ajustes específicos para cada plataforma.
