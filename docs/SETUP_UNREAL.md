@@ -17,9 +17,14 @@ O repositório contém agora o descritor inicial do projeto Unreal (.uproject), 
 
 ## Próximas tarefas técnicas
 - Criar o personagem jogável e os controladores de câmera em primeira/terceira pessoa.
+- Configurar joystick virtual padrão e mapeamentos equivalentes para gamepad no Android.
+- Criar interface UMG mobile com botões de pulo e alternância de câmera; a função de alternância já fica exposta para Blueprint.
 - Criar um mapa de teste pequeno.
 - Adicionar interação e salvamento/carregamento.
 - Medir desempenho no PC e em um aparelho Android real.
+
+## Controles mobile preparados
+O projeto aponta para a interface padrão de joysticks virtuais da Unreal e mapeia os eixos de gamepad usados por ela. A interface visual final (incluindo botão de câmera e layout adaptado a diferentes telas) ainda precisa ser criada em UMG e testada em aparelho real.
 
 ## Observação
 A versão da Unreal Engine e as versões de SDK/NDK/JDK não foram fixadas neste repositório. Elas devem ser escolhidas em conjunto, conforme a documentação oficial da versão instalada. Não tente compilar antes dessa validação.
