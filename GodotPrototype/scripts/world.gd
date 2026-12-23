@@ -228,13 +228,13 @@ func _add_button(parent: HBoxContainer, caption: String, callback: Callable) -> 
     parent.add_child(button)
 
 func _on_jump() -> void:
-    player.request_jump()
+    player.call("request_jump")
 
 func _on_interact() -> void:
-    player.interact()
+    player.call("interact")
 
 func _on_camera() -> void:
-    player.toggle_camera()
+    player.call("toggle_camera")
 
 func _show_message(value: String) -> void:
     message_label.text = value
