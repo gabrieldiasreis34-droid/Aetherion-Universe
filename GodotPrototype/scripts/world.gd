@@ -315,13 +315,14 @@ func _build_hud() -> void:
     root.add_child(message_label)
     var controls := HBoxContainer.new()
     controls.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-    controls.position = Vector2(-300, -100)
-    controls.size = Vector2(282, 76)
+    controls.position = Vector2(-380, -100)
+    controls.size = Vector2(362, 76)
     controls.add_theme_constant_override("separation", 10)
     root.add_child(controls)
     _add_button(controls, "PULAR", _on_jump)
     _add_button(controls, "USAR", _on_interact)
     _add_button(controls, "CÂMERA", _on_camera)
+    _add_button(controls, "CORRER", _on_sprint)
     var joystick_hint := Label.new()
     joystick_hint.text = "◉  JOYSTICK"
     joystick_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -347,7 +348,7 @@ func _add_bar(parent: VBoxContainer, caption: String) -> ProgressBar:
 func _add_button(parent: HBoxContainer, caption: String, callback: Callable) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(86, 64)
+    button.custom_minimum_size = Vector2(82, 64)
     button.add_theme_font_size_override("font_size", 15)
     button.pressed.connect(callback)
     parent.add_child(button)
@@ -360,6 +361,9 @@ func _on_interact() -> void:
 
 func _on_camera() -> void:
     player.call("toggle_camera")
+
+func _on_sprint() -> void:
+    player.call("toggle_sprint")
 
 func _toggle_inventory() -> void:
     inventory_open = not inventory_open
