@@ -15,7 +15,7 @@ func _run_smoke_test() -> void:
     assert(scene.get_node_or_null("Ground") != null, "Terreno ausente")
     assert(scene.get_node_or_null("GameHUD") != null, "HUD ausente")
     assert(scene.get_node_or_null("FaunaAlienigena") != null, "Criatura alienígena ausente")
-    assert(get_nodes_in_group("pickup").size() == 12, "Quantidade inicial de cristais inesperada")
+    assert(get_nodes_in_group("pickup").size() == 23, "Quantidade inicial de recursos inesperada")
 
     assert(player.has_method("request_jump"), "Comando de pulo ausente")
     player.call("request_jump")
@@ -27,12 +27,28 @@ func _run_smoke_test() -> void:
     assert(player.get("first_person") != initial_camera_mode, "Alternância de câmera não funcionou")
 
     assert(player.has_method("interact"), "Comando de interação ausente")
+    assert(player.has_method("toggle_sprint"), "Corrida não foi implementada")
+    player.call("toggle_sprint")
+    assert(player.get("sprint_enabled") == true, "Alternância de corrida não funcionou")
+    player.call("toggle_sprint")
     var first_pickup := get_nodes_in_group("pickup")[0] as Node3D
     player.global_position = first_pickup.global_position + Vector3(0, 0, 1)
     player.call("interact")
     await process_frame
-    assert(get_nodes_in_group("pickup").size() == 11, "Interação não coletou o cristal próximo")
+    assert(get_nodes_in_group("pickup").size() == 22, "Interação não coletou o cristal próximo")
     assert(scene.get("collected") == 1, "Contador de recursos não foi atualizado")
+    var inventory: Dictionary = scene.get("inventory")
+    assert(inventory["crystal"] == 1, "Inventário não registrou o cristal")
+    assert(inventory.has("fruit") and inventory.has("water"), "Categorias de consumíveis ausentes")
+    assert(scene.has_method("_consume_fruit") and scene.has_method("_consume_water"), "Consumo de itens ausente")
+    inventory["fruit"] = 1
+    scene.set("hunger", 40.0)
+    scene.call("_consume_fruit")
+    assert(scene.get("hunger") > 40.0, "Consumir fruta não recuperou a fome")
+    inventory["water"] = 1
+    scene.set("thirst", 30.0)
+    scene.call("_consume_water")
+    assert(scene.get("thirst") > 30.0, "Consumir água não recuperou a sede")
 
     assert(scene.has_method("_toggle_inventory"), "Inventário ausente")
     scene.call("_toggle_inventory")
