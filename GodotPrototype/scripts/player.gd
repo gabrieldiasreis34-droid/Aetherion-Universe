@@ -138,9 +138,9 @@ func _build_touch_joystick() -> void:
 
     joystick_base = Panel.new()
     joystick_base.name = "TouchJoystickBase"
+    joystick_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
     joystick_base.position = Vector2(24, -156)
     joystick_base.size = Vector2(132, 132)
-    joystick_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
     joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var base_style := StyleBoxFlat.new()
     base_style.bg_color = Color(0.04, 0.12, 0.19, 0.48)
