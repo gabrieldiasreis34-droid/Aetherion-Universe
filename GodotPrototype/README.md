@@ -8,7 +8,10 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 - Personagem 3D com movimento, gravidade, pulo e câmera em primeira/terceira pessoa.
 - Controles: teclado WASD, Espaço, E e V no PC; joystick por toque no lado esquerdo, arraste no lado direito para olhar e botões na tela no Android.
 - HUD com planeta/setor, barras de fome e sede, contador de cristais e mensagens.
-- Coleta de cristais por proximidade.
+- Coleta de cristais por proximidade e inventário de energia.
+- Construção funcional de uma baliza de sinalização por 3 cristais, com luz própria.
+- Fauna com detalhes adicionais e animação procedural simples (oscilação, rotação e cauda).
+- Objetos do cenário posicionados acompanhando a altura do terreno procedural.
 - Renderizador Mobile como padrão para Android; projeto 3D permanece portátil para PC.
 - GitHub Actions importa o projeto e executa a cena em modo headless.
 
@@ -28,7 +31,7 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 | Alternar câmera | Botão CÂMERA | V |
 
 ## Estado e limitações
-Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome e sede são indicadores básicos; não há ainda combate, inventário persistente, salvamento, multiplayer ou APK validado. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
+Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome e sede são indicadores básicos; não há ainda combate, inventário persistente, sistema amplo de construção, salvamento, multiplayer ou APK validado. A baliza é a primeira receita de construção funcional; ainda não é um sistema modular de bases. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
 
 ## Validação
 O workflow .github/workflows/godot-check.yml importa o projeto e inicia a cena em modo headless. A aprovação dessa verificação não substitui teste gráfico e de toque em um aparelho Android real.
