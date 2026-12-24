@@ -18,6 +18,9 @@ var move_touch_index := -1
 var jump_touch_index := -1
 var move_touch_origin := Vector2.ZERO
 var jump_requested := false
+var stamina := 100.0
+var sprint_enabled := false
+var sprinting := false
 
 func _ready() -> void:
     if OS.has_feature("pc"):
@@ -83,14 +86,23 @@ func _physics_process(delta: float) -> void:
     var input_dir := (keyboard_dir + touch_move).limit_length(1.0)
 
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-    if direction.length_squared() > 0.0001:
-        velocity.x = direction.x * walk_speed
-        velocity.z = direction.z * walk_speed
+    sprinting = (sprint_enabled or Input.is_key_pressed(KEY_SHIFT)) and stamina > 0.0 and input_dir.length_squared() > 0.01
+    if sprinting:
+        stamina = maxf(0.0, stamina - delta * 24.0)
     else:
-        velocity.x = move_toward(velocity.x, 0.0, walk_speed * delta)
-        velocity.z = move_toward(velocity.z, 0.0, walk_speed * delta)
+        stamina = minf(100.0, stamina + delta * 16.0)
+    var current_speed := walk_speed * (1.65 if sprinting else 1.0)
+    if direction.length_squared() > 0.0001:
+        velocity.x = direction.x * current_speed
+        velocity.z = direction.z * current_speed
+    else:
+        velocity.x = move_toward(velocity.x, 0.0, current_speed * delta)
+        velocity.z = move_toward(velocity.z, 0.0, current_speed * delta)
 
     move_and_slide()
+
+func toggle_sprint() -> void:
+    sprint_enabled = not sprint_enabled
 
 func request_jump() -> void:
     jump_requested = true
