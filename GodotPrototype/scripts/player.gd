@@ -23,6 +23,7 @@ func _ready() -> void:
     if OS.has_feature("pc"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _update_camera()
+    _build_scout_model()
 
 func _input(event: InputEvent) -> void:
     var screen_size := get_viewport().get_visible_rect().size
@@ -122,3 +123,41 @@ func _update_camera() -> void:
     else:
         camera.position = Vector3(0, 0, third_person_distance)
         camera.look_at(global_position + Vector3(0, 1.0, 0))
+
+
+func _build_scout_model() -> void:
+    var old_body := get_node_or_null("VisibleBody")
+    if old_body:
+        old_body.visible = false
+    var suit := StandardMaterial3D.new()
+    suit.albedo_color = Color(0.075, 0.20, 0.30)
+    suit.metallic = 0.48
+    suit.roughness = 0.38
+    var armor := StandardMaterial3D.new()
+    armor.albedo_color = Color(0.12, 0.62, 0.82)
+    armor.metallic = 0.55
+    armor.roughness = 0.3
+    var visor := StandardMaterial3D.new()
+    visor.albedo_color = Color(0.015, 0.12, 0.20)
+    visor.metallic = 0.7
+    visor.emission_enabled = true
+    visor.emission = Color(0.02, 0.28, 0.42)
+    _add_suit_piece("Torso", CapsuleMesh.new(), Vector3(0, 0.02, 0), Vector3(0.78, 0.82, 0.52), suit)
+    _add_suit_piece("ChestArmor", BoxMesh.new(), Vector3(0, 0.12, -0.25), Vector3(0.64, 0.48, 0.12), armor)
+    _add_suit_piece("Helmet", SphereMesh.new(), Vector3(0, 0.72, 0), Vector3(0.56, 0.58, 0.56), armor)
+    _add_suit_piece("Visor", SphereMesh.new(), Vector3(0, 0.76, -0.22), Vector3(0.39, 0.28, 0.18), visor)
+    _add_suit_piece("Backpack", BoxMesh.new(), Vector3(0, 0.05, 0.30), Vector3(0.48, 0.62, 0.28), suit)
+    for side in [-1.0, 1.0]:
+        _add_suit_piece("Shoulder", SphereMesh.new(), Vector3(side * 0.48, 0.22, 0), Vector3(0.32, 0.32, 0.32), armor)
+        _add_suit_piece("Arm", CapsuleMesh.new(), Vector3(side * 0.52, -0.22, -0.02), Vector3(0.22, 0.58, 0.22), suit)
+        _add_suit_piece("Leg", CapsuleMesh.new(), Vector3(side * 0.20, -0.65, 0), Vector3(0.25, 0.60, 0.28), suit)
+        _add_suit_piece("Boot", BoxMesh.new(), Vector3(side * 0.20, -0.91, -0.08), Vector3(0.30, 0.16, 0.42), armor)
+
+func _add_suit_piece(label: String, mesh: Mesh, pos: Vector3, piece_scale: Vector3, mat: Material) -> void:
+    var part := MeshInstance3D.new()
+    part.name = label
+    part.mesh = mesh
+    part.position = pos
+    part.scale = piece_scale
+    part.material_override = mat
+    add_child(part)
