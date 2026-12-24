@@ -18,6 +18,13 @@ var move_touch_index := -1
 var jump_touch_index := -1
 var move_touch_origin := Vector2.ZERO
 var jump_requested := false
+var jump_buffer_timer := 0.0
+var coyote_timer := 0.0
+var jump_buffer_duration := 0.22
+var coyote_duration := 0.14
+var joystick_base: Panel
+var joystick_knob: Panel
+var joystick_center := Vector2.ZERO
 var stamina := 100.0
 var sprint_enabled := false
 var sprinting := false
@@ -27,30 +34,35 @@ func _ready() -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _update_camera()
     _build_scout_model()
+    _build_touch_joystick()
 
 func _input(event: InputEvent) -> void:
     var screen_size := get_viewport().get_visible_rect().size
 
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < screen_size.x * 0.45 and move_touch_index == -1:
+            var fixed_center := Vector2(90.0, screen_size.y - 90.0)
+            if move_touch_index == -1 and event.position.x < screen_size.x * 0.45 and event.position.distance_to(fixed_center) <= 105.0:
                 move_touch_index = event.index
-                move_touch_origin = event.position
+                move_touch_origin = fixed_center
                 touch_move = Vector2.ZERO
-            elif event.position.x > screen_size.x * 0.78 and event.position.y > screen_size.y * 0.72 and jump_touch_index == -1:
+                _update_joystick_visual()
+            elif event.position.x > screen_size.x * 0.72 and event.position.y > screen_size.y * 0.55 and jump_touch_index == -1:
                 jump_touch_index = event.index
                 request_jump()
         else:
             if event.index == move_touch_index:
                 move_touch_index = -1
                 touch_move = Vector2.ZERO
+                _update_joystick_visual()
             if event.index == jump_touch_index:
                 jump_touch_index = -1
 
     elif event is InputEventScreenDrag:
         if event.index == move_touch_index:
             var offset: Vector2 = event.position - move_touch_origin
-            touch_move = (offset / touch_move_radius).limit_length(1.0)
+            touch_move = (offset / 52.0).limit_length(1.0)
+            _update_joystick_visual()
         elif event.index != jump_touch_index and event.position.x >= screen_size.x * 0.45:
             _rotate_camera(event.relative * 2.0)
 
@@ -73,12 +85,22 @@ func _rotate_camera(motion: Vector2) -> void:
     camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 func _physics_process(delta: float) -> void:
-    if not is_on_floor():
+    if is_on_floor():
+        coyote_timer = coyote_duration
+    else:
+        coyote_timer = maxf(0.0, coyote_timer - delta)
         velocity.y -= gravity * delta
 
-    if jump_requested and is_on_floor():
-        velocity.y = jump_velocity
+    if jump_requested:
+        jump_buffer_timer = jump_buffer_duration
         jump_requested = false
+    else:
+        jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
+
+    if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
+        velocity.y = jump_velocity
+        jump_buffer_timer = 0.0
+        coyote_timer = 0.0
 
     var keyboard_dir := Vector2.ZERO
     keyboard_dir.x = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
@@ -104,8 +126,52 @@ func _physics_process(delta: float) -> void:
 func toggle_sprint() -> void:
     sprint_enabled = not sprint_enabled
 
+func _build_touch_joystick() -> void:
+    var layer := CanvasLayer.new()
+    layer.name = "TouchControls"
+    layer.layer = 10
+    add_child(layer)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(root)
+
+    joystick_base = Panel.new()
+    joystick_base.name = "TouchJoystickBase"
+    joystick_base.position = Vector2(24, -156)
+    joystick_base.size = Vector2(132, 132)
+    joystick_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+    joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var base_style := StyleBoxFlat.new()
+    base_style.bg_color = Color(0.04, 0.12, 0.19, 0.48)
+    base_style.border_color = Color(0.25, 0.75, 0.95, 0.85)
+    base_style.set_border_width_all(2)
+    base_style.set_corner_radius_all(66)
+    joystick_base.add_theme_stylebox_override("panel", base_style)
+    root.add_child(joystick_base)
+
+    joystick_knob = Panel.new()
+    joystick_knob.name = "TouchJoystickKnob"
+    joystick_knob.position = Vector2(37, 37)
+    joystick_knob.size = Vector2(58, 58)
+    joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var knob_style := StyleBoxFlat.new()
+    knob_style.bg_color = Color(0.12, 0.62, 0.82, 0.82)
+    knob_style.border_color = Color(0.65, 0.92, 1.0, 0.95)
+    knob_style.set_border_width_all(2)
+    knob_style.set_corner_radius_all(29)
+    joystick_knob.add_theme_stylebox_override("panel", knob_style)
+    joystick_base.add_child(joystick_knob)
+    joystick_center = Vector2(90.0, get_viewport().get_visible_rect().size.y - 90.0)
+
+func _update_joystick_visual() -> void:
+    if not is_instance_valid(joystick_knob):
+        return
+    joystick_knob.position = Vector2(37, 37) + touch_move * 38.0
+
 func request_jump() -> void:
     jump_requested = true
+    jump_buffer_timer = jump_buffer_duration
 
 func toggle_camera() -> void:
     first_person = not first_person
