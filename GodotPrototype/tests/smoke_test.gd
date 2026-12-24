@@ -20,6 +20,10 @@ func _run_smoke_test() -> void:
     assert(player.has_method("request_jump"), "Comando de pulo ausente")
     player.call("request_jump")
     assert(player.get("jump_requested") == true, "Comando de pulo não foi registrado")
+    assert(float(player.get("jump_buffer_timer")) > 0.0, "Pulo não foi armazenado")
+    assert(scene.get_node_or_null("Player/TouchControls/") == null or player.get_node_or_null("TouchControls/TouchJoystickBase") != null, "Joystick virtual não foi criado")
+    assert(player.get_node_or_null("TouchControls/TouchJoystickBase") != null, "Base visual do joystick ausente")
+    assert(player.get_node_or_null("TouchControls/TouchJoystickBase/TouchJoystickKnob") != null, "Alavanca visual do joystick ausente")
 
     assert(player.has_method("toggle_camera"), "Alternância de câmera ausente")
     var initial_camera_mode: bool = player.get("first_person")
@@ -30,6 +34,11 @@ func _run_smoke_test() -> void:
     assert(player.has_method("toggle_sprint"), "Corrida não foi implementada")
     player.call("toggle_sprint")
     assert(player.get("sprint_enabled") == true, "Alternância de corrida não funcionou")
+    player.set("touch_move", Vector2(1, 0))
+    player.call("_physics_process", 0.1)
+    assert(player.get("sprinting") == true, "Corrida não ativou durante o movimento")
+    assert(float(player.get("stamina")) < 100.0, "Corrida não consumiu fôlego")
+    player.set("touch_move", Vector2.ZERO)
     player.call("toggle_sprint")
     var first_pickup := get_nodes_in_group("pickup")[0] as Node3D
     player.global_position = first_pickup.global_position + Vector3(0, 0, 1)
