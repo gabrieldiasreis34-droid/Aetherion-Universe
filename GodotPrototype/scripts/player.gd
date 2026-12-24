@@ -6,6 +6,7 @@ extends CharacterBody3D
 @export var third_person_distance: float = 4.5
 @export var first_person_height: float = 1.55
 @export var touch_move_radius: float = 110.0
+@export var interaction_distance: float = 3.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
@@ -34,7 +35,7 @@ func _input(event: InputEvent) -> void:
                 touch_move = Vector2.ZERO
             elif event.position.x > screen_size.x * 0.78 and event.position.y > screen_size.y * 0.72 and jump_touch_index == -1:
                 jump_touch_index = event.index
-                jump_requested = true
+                request_jump()
         else:
             if event.index == move_touch_index:
                 move_touch_index = -1
@@ -54,8 +55,11 @@ func _input(event: InputEvent) -> void:
 
     elif event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_V:
-            first_person = not first_person
-            _update_camera()
+            toggle_camera()
+        elif event.keycode == KEY_E:
+            interact()
+        elif event.keycode == KEY_SPACE:
+            request_jump()
         elif event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -68,9 +72,9 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
 
-    if (Input.is_key_pressed(KEY_SPACE) or jump_requested) and is_on_floor():
+    if jump_requested and is_on_floor():
         velocity.y = jump_velocity
-    jump_requested = false
+        jump_requested = false
 
     var keyboard_dir := Vector2.ZERO
     keyboard_dir.x = float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
@@ -86,6 +90,30 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, walk_speed * delta)
 
     move_and_slide()
+
+func request_jump() -> void:
+    jump_requested = true
+
+func toggle_camera() -> void:
+    first_person = not first_person
+    _update_camera()
+
+func interact() -> void:
+    var nearest: Node3D = null
+    var nearest_distance := interaction_distance
+    for pickup in get_tree().get_nodes_in_group("pickup"):
+        if not is_instance_valid(pickup) or not pickup is Node3D:
+            continue
+        var distance := global_position.distance_to(pickup.global_position)
+        if distance <= nearest_distance:
+            nearest = pickup
+            nearest_distance = distance
+    if nearest == null:
+        if get_parent().has_method("notify_player"):
+            get_parent().call("notify_player", "Nenhum recurso por perto.")
+        return
+    if get_parent().has_method("collect_resource"):
+        get_parent().call("collect_resource", nearest)
 
 func _update_camera() -> void:
     if first_person:
