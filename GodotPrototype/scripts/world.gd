@@ -10,6 +10,14 @@ var resource_label: Label
 var message_label: Label
 var message_time := 0.0
 var terrain_noise := FastNoiseLite.new()
+var creature: Node3D
+var creature_phase := 0.0
+var creature_base_y := 0.0
+var inventory_label: Label
+var inventory_details: Label
+var structures_label: Label
+var inventory_open := false
+var built_structures := 0
 
 func _ready() -> void:
     _build_planet()
@@ -22,6 +30,9 @@ func _process(delta: float) -> void:
     hunger_bar.value = hunger
     thirst_bar.value = thirst
     resource_label.text = "CRISTAIS: %d" % collected
+    inventory_label.text = "ENERGIA: %d cristais" % collected
+    structures_label.text = "ESTRUTURAS: %d" % built_structures
+    _animate_creature(delta)
     if message_time > 0.0:
         message_time -= delta
         if message_time <= 0.0:
@@ -51,7 +62,7 @@ func _build_planet() -> void:
         rock_mesh.height = rock_mesh.radius * 1.5
         rock_mesh.material = rock_mat
         rock.mesh = rock_mesh
-        rock.position = Vector3(x, rock_mesh.radius * 0.55, z)
+        rock.position = Vector3(x, _height_at(x, z) + rock_mesh.radius * 0.48, z)
         rock.scale = Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(0.6, 1.2), rng.randf_range(0.8, 1.5))
         add_child(rock)
     for i in range(34):
@@ -60,7 +71,7 @@ func _build_planet() -> void:
         if Vector2(x, z).length() < 7.0:
             continue
         var plant := Node3D.new()
-        plant.position = Vector3(x, 0.0, z)
+        plant.position = Vector3(x, _height_at(x, z), z)
         add_child(plant)
         var stem := MeshInstance3D.new()
         var stem_mesh := CylinderMesh.new()
@@ -84,10 +95,12 @@ func _build_planet() -> void:
         plant.add_child(crown)
     for i in range(12):
         var angle := TAU * float(i) / 12.0
-        var pos := Vector3(cos(angle) * rng.randf_range(12.0, 38.0), 0.0, sin(angle) * rng.randf_range(12.0, 38.0))
+        var px := cos(angle) * rng.randf_range(12.0, 38.0)
+        var pz := sin(angle) * rng.randf_range(12.0, 38.0)
+        var pos := Vector3(px, _height_at(px, pz), pz)
         _create_crystal(pos, glow_mat)
     _create_outpost()
-    _create_creature(Vector3(9, 0, -13), flora_mat, glow_mat)
+    _create_creature(Vector3(9, _height_at(9, -13), -13), flora_mat, glow_mat)
 
 func _create_crystal(pos: Vector3, mat: StandardMaterial3D) -> void:
     var pickup := Area3D.new()
@@ -115,14 +128,15 @@ func _create_outpost() -> void:
     box.size = Vector3(7, 2.8, 5)
     box.material = _material(Color(0.19, 0.27, 0.34), 0.55)
     base.mesh = box
-    base.position = Vector3(-13, 1.4, -15)
+    var ground_y := _height_at(-13, -15)
+    base.position = Vector3(-13, ground_y + 1.4, -15)
     add_child(base)
     var roof := MeshInstance3D.new()
     var roof_mesh := BoxMesh.new()
     roof_mesh.size = Vector3(7.5, 0.35, 5.5)
     roof_mesh.material = _material(Color(0.08, 0.55, 0.72), 0.35, Color(0.02, 0.25, 0.4))
     roof.mesh = roof_mesh
-    roof.position = Vector3(-13, 2.95, -15)
+    roof.position = Vector3(-13, ground_y + 2.95, -15)
     add_child(roof)
     for x in [-15.0, -11.0]:
         var window := MeshInstance3D.new()
@@ -130,13 +144,15 @@ func _create_outpost() -> void:
         window_mesh.size = Vector3(0.9, 0.8, 0.12)
         window_mesh.material = _material(Color(0.05, 0.75, 0.95), 0.2, Color(0.02, 0.5, 0.8))
         window.mesh = window_mesh
-        window.position = Vector3(x, 1.7, -12.43)
+        window.position = Vector3(x, _height_at(x, -12.43) + 1.7, -12.43)
         add_child(window)
 
 func _create_creature(pos: Vector3, body_mat: StandardMaterial3D, eye_mat: StandardMaterial3D) -> void:
     var creature := Node3D.new()
     creature.name = "FaunaAlienigena"
     creature.position = pos
+    creature_base_y = pos.y
+    self.creature = creature
     add_child(creature)
     var body := MeshInstance3D.new()
     var body_mesh := SphereMesh.new()
@@ -158,6 +174,24 @@ func _create_creature(pos: Vector3, body_mat: StandardMaterial3D, eye_mat: Stand
         eye.mesh = eye_mesh
         eye.position = Vector3(side * 0.32, 1.0, -0.72)
         creature.add_child(eye)
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.13
+        leg_mesh.height = 0.65
+        leg_mesh.material = body_mat
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.38, 0.28, 0.12)
+        creature.add_child(leg)
+    var tail := MeshInstance3D.new()
+    var tail_mesh := CapsuleMesh.new()
+    tail_mesh.radius = 0.12
+    tail_mesh.height = 1.0
+    tail_mesh.material = body_mat
+    tail.mesh = tail_mesh
+    tail.name = "Tail"
+    tail.position = Vector3(0, 0.55, 0.78)
+    tail.rotation.x = deg_to_rad(65)
+    creature.add_child(tail)
 
 func _material(color: Color, roughness: float, emission: Color = Color.BLACK) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -194,6 +228,27 @@ func _build_hud() -> void:
     resource_label = Label.new()
     resource_label.text = "CRISTAIS: 0"
     column.add_child(resource_label)
+    inventory_label = Label.new()
+    inventory_label.text = "ENERGIA: 0 cristais"
+    column.add_child(inventory_label)
+    structures_label = Label.new()
+    structures_label.text = "ESTRUTURAS: 0"
+    column.add_child(structures_label)
+    var inventory_button := Button.new()
+    inventory_button.text = "MOCHILA / INVENTÁRIO"
+    inventory_button.custom_minimum_size = Vector2(260, 34)
+    inventory_button.pressed.connect(_toggle_inventory)
+    column.add_child(inventory_button)
+    inventory_details = Label.new()
+    inventory_details.text = "Inventário vazio. Colete cristais para construir."
+    inventory_details.visible = false
+    inventory_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(inventory_details)
+    var build_button := Button.new()
+    build_button.text = "CONSTRUIR BALIZA (3 CRISTAIS)"
+    build_button.custom_minimum_size = Vector2(260, 38)
+    build_button.pressed.connect(_build_beacon_near_player)
+    column.add_child(build_button)
     message_label = Label.new()
     message_label.text = "E / INTERAGIR: coletar recurso próximo"
     message_label.position = Vector2(18, 178)
@@ -246,6 +301,74 @@ func _on_interact() -> void:
 
 func _on_camera() -> void:
     player.call("toggle_camera")
+
+func _toggle_inventory() -> void:
+    inventory_open = not inventory_open
+    inventory_details.visible = inventory_open
+    if inventory_open:
+        inventory_details.text = "CRISTAIS: %d\\nEstruturas construídas: %d\\nReceita: 3 cristais = 1 baliza." % [collected, built_structures]
+
+func _build_beacon_near_player() -> void:
+    if collected < 3:
+        _show_message("Faltam %d cristais para construir." % (3 - collected))
+        return
+    collected -= 3
+    var forward := -player.global_transform.basis.z
+    var location := player.global_position + forward * 3.0
+    location.y = _height_at(location.x, location.z)
+    _create_beacon(location)
+    built_structures += 1
+    _show_message("Baliza construída! -3 cristais.")
+    if inventory_open:
+        inventory_details.text = "CRISTAIS: %d\\nEstruturas construídas: %d\\nReceita: 3 cristais = 1 baliza." % [collected, built_structures]
+
+func _create_beacon(pos: Vector3) -> void:
+    var beacon := Node3D.new()
+    beacon.name = "BalizaConstruida"
+    beacon.position = pos
+    add_child(beacon)
+    var base := MeshInstance3D.new()
+    var base_mesh := CylinderMesh.new()
+    base_mesh.top_radius = 0.75
+    base_mesh.bottom_radius = 0.9
+    base_mesh.height = 0.28
+    base_mesh.material = _material(Color(0.12, 0.20, 0.27), 0.45)
+    base.mesh = base_mesh
+    base.position.y = 0.14
+    beacon.add_child(base)
+    var mast := MeshInstance3D.new()
+    var mast_mesh := CylinderMesh.new()
+    mast_mesh.top_radius = 0.12
+    mast_mesh.bottom_radius = 0.2
+    mast_mesh.height = 2.4
+    mast_mesh.material = _material(Color(0.22, 0.55, 0.68), 0.35, Color(0.02, 0.2, 0.3))
+    mast.mesh = mast_mesh
+    mast.position.y = 1.45
+    beacon.add_child(mast)
+    var lamp := MeshInstance3D.new()
+    var lamp_mesh := SphereMesh.new()
+    lamp_mesh.radius = 0.32
+    lamp_mesh.height = 0.5
+    lamp_mesh.material = _material(Color(0.15, 0.9, 1.0), 0.2, Color(0.05, 0.8, 1.0))
+    lamp.mesh = lamp_mesh
+    lamp.position.y = 2.8
+    beacon.add_child(lamp)
+    var light := OmniLight3D.new()
+    light.position.y = 2.8
+    light.light_color = Color(0.08, 0.7, 1.0)
+    light.light_energy = 1.4
+    light.omni_range = 7.0
+    beacon.add_child(light)
+
+func _animate_creature(delta: float) -> void:
+    if not is_instance_valid(creature):
+        return
+    creature_phase += delta
+    creature.position.y = creature_base_y + sin(creature_phase * 2.0) * 0.06
+    creature.rotation.y = sin(creature_phase * 0.45) * 0.22
+    for child in creature.get_children():
+        if child is MeshInstance3D and child.name == "Tail":
+            child.rotation.z = sin(creature_phase * 2.5) * 0.18
 
 func _show_message(value: String) -> void:
     message_label.text = value
