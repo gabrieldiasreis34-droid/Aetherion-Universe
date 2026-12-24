@@ -9,6 +9,7 @@ var thirst_bar: ProgressBar
 var resource_label: Label
 var message_label: Label
 var message_time := 0.0
+var terrain_noise := FastNoiseLite.new()
 
 func _ready() -> void:
     _build_planet()
@@ -29,6 +30,10 @@ func _process(delta: float) -> void:
 func _build_planet() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 481516
+    terrain_noise.seed = 24680
+    terrain_noise.frequency = 0.018
+    terrain_noise.fractal_octaves = 4
+    _create_terrain()
     var rock_mat := _material(Color(0.20, 0.25, 0.29), 0.95)
     var flora_mat := _material(Color(0.18, 0.48, 0.32), 0.8)
     var glow_mat := _material(Color(0.08, 0.85, 1.0), 0.3, Color(0.02, 0.55, 0.9))
@@ -40,7 +45,9 @@ func _build_planet() -> void:
             continue
         var rock := MeshInstance3D.new()
         var rock_mesh := SphereMesh.new()
-        rock_mesh.radius = rng.randf_range(0.45, 1.5)
+        rock_mesh.radius = rng.randf_range(0.65, 1.7)
+        rock_mesh.radial_segments = 7
+        rock_mesh.rings = 5
         rock_mesh.height = rock_mesh.radius * 1.5
         rock_mesh.material = rock_mat
         rock.mesh = rock_mesh
@@ -66,6 +73,8 @@ func _build_planet() -> void:
         plant.add_child(stem)
         var crown := MeshInstance3D.new()
         var crown_mesh := SphereMesh.new()
+        crown_mesh.radial_segments = 8
+        crown_mesh.rings = 5
         crown_mesh.radius = rng.randf_range(0.55, 1.0)
         crown_mesh.height = crown_mesh.radius * 1.6
         crown_mesh.material = flora_mat
@@ -131,6 +140,8 @@ func _create_creature(pos: Vector3, body_mat: StandardMaterial3D, eye_mat: Stand
     add_child(creature)
     var body := MeshInstance3D.new()
     var body_mesh := SphereMesh.new()
+    body_mesh.radial_segments = 10
+    body_mesh.rings = 7
     body_mesh.radius = 0.85
     body_mesh.height = 1.4
     body_mesh.material = body_mat
@@ -247,3 +258,54 @@ func collect_resource(node: Node) -> void:
     collected += 1
     node.queue_free()
     _show_message("Cristal coletado! +1 energia")
+
+
+func _height_at(x: float, z: float) -> float:
+    return terrain_noise.get_noise_2d(x, z) * 3.0
+
+func _create_terrain() -> void:
+    var vertices := PackedVector3Array()
+    var indices := PackedInt32Array()
+    var colors := PackedColorArray()
+    var resolution := 64
+    var extent := 90.0
+    for z in range(resolution + 1):
+        for x in range(resolution + 1):
+            var px := (float(x) / resolution - 0.5) * extent * 2.0
+            var pz := (float(z) / resolution - 0.5) * extent * 2.0
+            var h := _height_at(px, pz)
+            vertices.append(Vector3(px, h, pz))
+            var shade := clampf(0.42 + h * 0.035, 0.25, 0.62)
+            colors.append(Color(0.10 + shade * 0.20, 0.18 + shade * 0.35, 0.16 + shade * 0.16))
+    for z in range(resolution):
+        for x in range(resolution):
+            var a := z * (resolution + 1) + x
+            var b := a + 1
+            var c := a + resolution + 1
+            var d := c + 1
+            indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_INDEX] = indices
+    arrays[Mesh.ARRAY_COLOR] = colors
+    var terrain_mesh := ArrayMesh.new()
+    terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    var surface_mat := _material(Color.WHITE, 1.0)
+    surface_mat.vertex_color_use_as_albedo = true
+    terrain_mesh.surface_set_material(0, surface_mat)
+    var terrain := MeshInstance3D.new()
+    terrain.name = "TerrenoComRelevo"
+    terrain.mesh = terrain_mesh
+    add_child(terrain)
+    var body := StaticBody3D.new()
+    var collision := CollisionShape3D.new()
+    collision.shape = terrain_mesh.create_trimesh_shape()
+    body.add_child(collision)
+    add_child(body)
+    var old_ground := get_node_or_null("Ground")
+    if old_ground:
+        old_ground.visible = false
+        var old_collision := old_ground.get_node_or_null("Collision")
+        if old_collision:
+            old_collision.set_deferred("disabled", true)
