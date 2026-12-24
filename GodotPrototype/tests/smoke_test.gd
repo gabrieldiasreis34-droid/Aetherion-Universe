@@ -9,10 +9,30 @@ func _run_smoke_test() -> void:
     var scene := packed.instantiate()
     root.add_child(scene)
     await process_frame
-    assert(scene.get_node_or_null("Player") != null, "Personagem ausente")
+
+    var player := scene.get_node_or_null("Player")
+    assert(player != null, "Personagem ausente")
     assert(scene.get_node_or_null("Ground") != null, "Terreno ausente")
     assert(scene.get_node_or_null("GameHUD") != null, "HUD ausente")
-    assert(get_nodes_in_group("pickup").size() == 12, "Quantidade de cristais inesperada")
     assert(scene.get_node_or_null("FaunaAlienigena") != null, "Criatura alienígena ausente")
-    print("SMOKE TEST OK: cena, jogador, terreno, HUD e 12 cristais carregados.")
+    assert(get_nodes_in_group("pickup").size() == 12, "Quantidade inicial de cristais inesperada")
+
+    assert(player.has_method("request_jump"), "Comando de pulo ausente")
+    player.call("request_jump")
+    assert(player.get("jump_requested") == true, "Comando de pulo não foi registrado")
+
+    assert(player.has_method("toggle_camera"), "Alternância de câmera ausente")
+    var initial_camera_mode: bool = player.get("first_person")
+    player.call("toggle_camera")
+    assert(player.get("first_person") != initial_camera_mode, "Alternância de câmera não funcionou")
+
+    assert(player.has_method("interact"), "Comando de interação ausente")
+    var first_pickup := get_nodes_in_group("pickup")[0] as Node3D
+    player.global_position = first_pickup.global_position + Vector3(0, 0, 1)
+    player.call("interact")
+    await process_frame
+    assert(get_nodes_in_group("pickup").size() == 11, "Interação não coletou o cristal próximo")
+    assert(scene.get("collected") == 1, "Contador de recursos não foi atualizado")
+
+    print("SMOKE TEST OK: cena, HUD, jogador, fauna, 12 cristais, pulo, câmera e coleta.")
     quit()
