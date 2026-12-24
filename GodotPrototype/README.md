@@ -6,8 +6,12 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 - Cena 3D com céu procedural, iluminação e terreno.
 - Vegetação, rochas, cristais luminosos, pequeno posto avançado e criatura alienígena construídos proceduralmente.
 - Personagem 3D com movimento, gravidade, pulo e câmera em primeira/terceira pessoa.
-- Controles: teclado WASD, Espaço, E e V no PC; joystick por toque no lado esquerdo, arraste no lado direito para olhar e botões na tela no Android.
-- HUD com planeta/setor, barras de fome e sede, contador de cristais e mensagens.
+- Controles: teclado WASD, Shift, Espaço, E e V no PC; joystick por toque no lado esquerdo, arraste no lado direito para olhar e botões na tela no Android.
+- Corrida com consumo e regeneração de fôlego, também acessível pelo botão CORRER no Android.
+- HUD com planeta/setor, barras de vida, fome, sede e fôlego, inventário e mensagens.
+- Sobrevivência com fome e sede que diminuem ao longo do tempo; vida é afetada quando uma necessidade chega a zero.
+- Recursos coletáveis separados por categoria: 12 cristais, 6 frutas e 5 recipientes de água.
+- Consumo de frutas para recuperar fome e água para recuperar sede.
 - Coleta de cristais por proximidade e inventário de energia.
 - Construção funcional de uma baliza de sinalização por 3 cristais, com luz própria.
 - Fauna com detalhes adicionais e animação procedural simples (oscilação, rotação e cauda).
@@ -29,9 +33,10 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 | Pular | Botão PULAR | Espaço |
 | Interagir/coletar | Botão USAR | E |
 | Alternar câmera | Botão CÂMERA | V |
+| Correr | Botão CORRER | Shift ou botão CORRER |
 
 ## Estado e limitações
-Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome e sede são indicadores básicos; não há ainda combate, inventário persistente, sistema amplo de construção, salvamento, multiplayer ou APK validado. A baliza é a primeira receita de construção funcional; ainda não é um sistema modular de bases. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
+Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome, sede, vida e fôlego agora têm efeitos básicos integrados; inventário e consumíveis funcionam durante a sessão, mas ainda não são persistentes. Não há ainda combate, sistema amplo de construção, salvamento, multiplayer ou APK validado. A baliza é a primeira receita de construção funcional; ainda não é um sistema modular de bases. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
 
 ## Validação
 O workflow .github/workflows/godot-check.yml importa o projeto e inicia a cena em modo headless. A aprovação dessa verificação não substitui teste gráfico e de toque em um aparelho Android real.
