@@ -34,5 +34,16 @@ func _run_smoke_test() -> void:
     assert(get_nodes_in_group("pickup").size() == 11, "Interação não coletou o cristal próximo")
     assert(scene.get("collected") == 1, "Contador de recursos não foi atualizado")
 
-    print("SMOKE TEST OK: cena, HUD, jogador, fauna, 12 cristais, pulo, câmera e coleta.")
+    assert(scene.has_method("_toggle_inventory"), "Inventário ausente")
+    scene.call("_toggle_inventory")
+    assert(scene.get("inventory_open") == true, "Inventário não abriu")
+    scene.set("collected", 3)
+    scene.call("_build_beacon_near_player")
+    await process_frame
+    assert(scene.get("collected") == 0, "Construção não consumiu os cristais")
+    assert(scene.get("built_structures") == 1, "Contador de construções não atualizou")
+    assert(scene.get_node_or_null("BalizaConstruida") != null, "Baliza construída não foi criada")
+    assert(scene.get("creature") != null, "Referência da criatura animada ausente")
+
+    print("SMOKE TEST OK: cena, HUD, jogador, fauna, 12 cristais, pulo, câmera, coleta, inventário e construção.")
     quit()
