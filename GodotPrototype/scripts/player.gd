@@ -47,9 +47,6 @@ func _input(event: InputEvent) -> void:
                 move_touch_origin = fixed_center
                 touch_move = Vector2.ZERO
                 _update_joystick_visual()
-            elif event.position.x > screen_size.x * 0.72 and event.position.y > screen_size.y * 0.55 and jump_touch_index == -1:
-                jump_touch_index = event.index
-                request_jump()
         else:
             if event.index == move_touch_index:
                 move_touch_index = -1
@@ -63,7 +60,7 @@ func _input(event: InputEvent) -> void:
             var offset: Vector2 = event.position - move_touch_origin
             touch_move = (offset / 52.0).limit_length(1.0)
             _update_joystick_visual()
-        elif event.index != jump_touch_index and event.position.x >= screen_size.x * 0.45:
+        elif event.index != jump_touch_index and event.position.x >= screen_size.x * 0.45 and not (event.position.y > screen_size.y * 0.55 and event.position.x > screen_size.x * 0.55):
             _rotate_camera(event.relative * 2.0)
 
     elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
