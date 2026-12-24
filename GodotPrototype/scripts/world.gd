@@ -3,9 +3,13 @@ extends Node3D
 @onready var player: CharacterBody3D = $Player
 var hunger := 100.0
 var thirst := 100.0
+var health := 100.0
 var collected := 0
+var inventory := {"crystal": 0, "fruit": 0, "water": 0}
 var hunger_bar: ProgressBar
 var thirst_bar: ProgressBar
+var health_bar: ProgressBar
+var stamina_bar: ProgressBar
 var resource_label: Label
 var message_label: Label
 var message_time := 0.0
@@ -27,8 +31,14 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     hunger = maxf(0.0, hunger - delta * 0.12)
     thirst = maxf(0.0, thirst - delta * 0.2)
+    if hunger <= 0.0 or thirst <= 0.0:
+        health = maxf(0.0, health - delta * (0.8 if hunger <= 0.0 and thirst <= 0.0 else 0.4))
+    elif hunger > 65.0 and thirst > 65.0:
+        health = minf(100.0, health + delta * 0.15)
     hunger_bar.value = hunger
     thirst_bar.value = thirst
+    health_bar.value = health
+    stamina_bar.value = float(player.get("stamina"))
     resource_label.text = "CRISTAIS: %d" % collected
     inventory_label.text = "ENERGIA: %d cristais" % collected
     structures_label.text = "ESTRUTURAS: %d" % built_structures
@@ -99,6 +109,14 @@ func _build_planet() -> void:
         var pz := sin(angle) * rng.randf_range(12.0, 38.0)
         var pos := Vector3(px, _height_at(px, pz), pz)
         _create_crystal(pos, glow_mat)
+    for i in range(6):
+        var fruit_x := rng.randf_range(-42.0, 42.0)
+        var fruit_z := rng.randf_range(-42.0, 42.0)
+        _create_consumable(Vector3(fruit_x, _height_at(fruit_x, fruit_z), fruit_z), "fruit")
+    for i in range(5):
+        var water_x := rng.randf_range(-48.0, 48.0)
+        var water_z := rng.randf_range(-48.0, 48.0)
+        _create_consumable(Vector3(water_x, _height_at(water_x, water_z), water_z), "water")
     _create_outpost()
     _create_creature(Vector3(9, _height_at(9, -13), -13), flora_mat, glow_mat)
 
@@ -118,6 +136,35 @@ func _create_crystal(pos: Vector3, mat: StandardMaterial3D) -> void:
     var collision := CollisionShape3D.new()
     var shape := SphereShape3D.new()
     shape.radius = 1.6
+    collision.shape = shape
+    pickup.add_child(collision)
+    add_child(pickup)
+
+func _create_consumable(pos: Vector3, kind: String) -> void:
+    var pickup := Area3D.new()
+    pickup.name = "Recurso_" + kind
+    pickup.add_to_group("pickup")
+    pickup.set_meta("resource_type", kind)
+    pickup.position = pos
+    var visual := MeshInstance3D.new()
+    if kind == "fruit":
+        var mesh := SphereMesh.new()
+        mesh.radius = 0.38
+        mesh.height = 0.62
+        mesh.material = _material(Color(0.95, 0.34, 0.12), 0.3, Color(0.25, 0.04, 0.01))
+        visual.mesh = mesh
+        visual.position.y = 0.45
+    else:
+        var mesh := CapsuleMesh.new()
+        mesh.radius = 0.24
+        mesh.height = 0.85
+        mesh.material = _material(Color(0.08, 0.62, 0.95), 0.2, Color(0.02, 0.24, 0.65))
+        visual.mesh = mesh
+        visual.position.y = 0.48
+    pickup.add_child(visual)
+    var collision := CollisionShape3D.new()
+    var shape := SphereShape3D.new()
+    shape.radius = 1.5
     collision.shape = shape
     pickup.add_child(collision)
     add_child(pickup)
@@ -223,8 +270,10 @@ func _build_hud() -> void:
     var info := Label.new()
     info.text = "PLANETA: NEXUS-01  |  SETOR: 04"
     column.add_child(info)
+    health_bar = _add_bar(column, "VIDA")
     hunger_bar = _add_bar(column, "FOME")
     thirst_bar = _add_bar(column, "SEDE")
+    stamina_bar = _add_bar(column, "FÔLEGO")
     resource_label = Label.new()
     resource_label.text = "CRISTAIS: 0"
     column.add_child(resource_label)
@@ -244,6 +293,16 @@ func _build_hud() -> void:
     inventory_details.visible = false
     inventory_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(inventory_details)
+    var eat_button := Button.new()
+    eat_button.text = "COMER FRUTA"
+    eat_button.custom_minimum_size = Vector2(260, 34)
+    eat_button.pressed.connect(_consume_fruit)
+    column.add_child(eat_button)
+    var drink_button := Button.new()
+    drink_button.text = "BEBER ÁGUA"
+    drink_button.custom_minimum_size = Vector2(260, 34)
+    drink_button.pressed.connect(_consume_water)
+    column.add_child(drink_button)
     var build_button := Button.new()
     build_button.text = "CONSTRUIR BALIZA (3 CRISTAIS)"
     build_button.custom_minimum_size = Vector2(260, 38)
@@ -306,13 +365,14 @@ func _toggle_inventory() -> void:
     inventory_open = not inventory_open
     inventory_details.visible = inventory_open
     if inventory_open:
-        inventory_details.text = "CRISTAIS: %d\\nEstruturas construídas: %d\\nReceita: 3 cristais = 1 baliza." % [collected, built_structures]
+        inventory_details.text = "CRISTAIS: %d\\nFRUTAS: %d\\nÁGUA: %d\\nEstruturas: %d\\nReceita: 3 cristais = 1 baliza." % [inventory["crystal"], inventory["fruit"], inventory["water"], built_structures]
 
 func _build_beacon_near_player() -> void:
     if collected < 3:
         _show_message("Faltam %d cristais para construir." % (3 - collected))
         return
     collected -= 3
+    inventory["crystal"] = collected
     var forward := -player.global_transform.basis.z
     var location := player.global_position + forward * 3.0
     location.y = _height_at(location.x, location.z)
@@ -320,7 +380,7 @@ func _build_beacon_near_player() -> void:
     built_structures += 1
     _show_message("Baliza construída! -3 cristais.")
     if inventory_open:
-        inventory_details.text = "CRISTAIS: %d\\nEstruturas construídas: %d\\nReceita: 3 cristais = 1 baliza." % [collected, built_structures]
+        inventory_details.text = "CRISTAIS: %d\\nFRUTAS: %d\\nÁGUA: %d\\nEstruturas: %d\\nReceita: 3 cristais = 1 baliza." % [inventory["crystal"], inventory["fruit"], inventory["water"], built_structures]
 
 func _create_beacon(pos: Vector3) -> void:
     var beacon := Node3D.new()
@@ -378,9 +438,34 @@ func notify_player(value: String) -> void:
     _show_message(value)
 
 func collect_resource(node: Node) -> void:
-    collected += 1
+    var kind := str(node.get_meta("resource_type", "crystal"))
+    if not inventory.has(kind):
+        return
+    inventory[kind] += 1
+    if kind == "crystal":
+        collected = inventory["crystal"]
+        _show_message("Cristal coletado! +1 energia")
+    elif kind == "fruit":
+        _show_message("Fruta alienígena coletada! Use COMER FRUTA.")
+    elif kind == "water":
+        _show_message("Água coletada! Use BEBER ÁGUA.")
     node.queue_free()
-    _show_message("Cristal coletado! +1 energia")
+
+func _consume_fruit() -> void:
+    if inventory["fruit"] <= 0:
+        _show_message("Você não tem frutas no inventário.")
+        return
+    inventory["fruit"] -= 1
+    hunger = minf(100.0, hunger + 38.0)
+    _show_message("Fruta consumida. Fome recuperada.")
+
+func _consume_water() -> void:
+    if inventory["water"] <= 0:
+        _show_message("Você não tem água no inventário.")
+        return
+    inventory["water"] -= 1
+    thirst = minf(100.0, thirst + 45.0)
+    _show_message("Água consumida. Sede recuperada.")
 
 
 func _height_at(x: float, z: float) -> float:
