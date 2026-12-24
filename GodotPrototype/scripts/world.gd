@@ -148,18 +148,18 @@ func _create_consumable(pos: Vector3, kind: String) -> void:
     pickup.position = pos
     var visual := MeshInstance3D.new()
     if kind == "fruit":
-        var mesh := SphereMesh.new()
-        mesh.radius = 0.38
-        mesh.height = 0.62
-        mesh.material = _material(Color(0.95, 0.34, 0.12), 0.3, Color(0.25, 0.04, 0.01))
-        visual.mesh = mesh
+        var fruit_mesh := SphereMesh.new()
+        fruit_mesh.radius = 0.38
+        fruit_mesh.height = 0.62
+        fruit_mesh.material = _material(Color(0.95, 0.34, 0.12), 0.3, Color(0.25, 0.04, 0.01))
+        visual.mesh = fruit_mesh
         visual.position.y = 0.45
     else:
-        var mesh := CapsuleMesh.new()
-        mesh.radius = 0.24
-        mesh.height = 0.85
-        mesh.material = _material(Color(0.08, 0.62, 0.95), 0.2, Color(0.02, 0.24, 0.65))
-        visual.mesh = mesh
+        var water_mesh := CapsuleMesh.new()
+        water_mesh.radius = 0.24
+        water_mesh.height = 0.85
+        water_mesh.material = _material(Color(0.08, 0.62, 0.95), 0.2, Color(0.02, 0.24, 0.65))
+        visual.mesh = water_mesh
         visual.position.y = 0.48
     pickup.add_child(visual)
     var collision := CollisionShape3D.new()
