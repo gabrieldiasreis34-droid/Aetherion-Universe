@@ -24,12 +24,32 @@ func _run_smoke_test() -> void:
     assert(get_nodes_in_group("pickup").size() == 23, "Quantidade inicial de recursos inesperada")
 
     assert(player.has_method("request_jump"), "Comando de pulo ausente")
-    player.call("request_jump")
-    assert(player.get("jump_requested") == true, "Comando de pulo não foi registrado")
+    scene.call("_on_jump")
+    assert(player.get("jump_requested") == true, "Botão de pulo não acionou o personagem")
     assert(float(player.get("jump_buffer_timer")) > 0.0, "Pulo não foi armazenado")
-    assert(scene.get_node_or_null("Player/TouchControls/") == null or player.get_node_or_null("TouchControls/TouchJoystickBase") != null, "Joystick virtual não foi criado")
     assert(player.get_node_or_null("TouchControls/TouchJoystickBase") != null, "Base visual do joystick ausente")
     assert(player.get_node_or_null("TouchControls/TouchJoystickBase/TouchJoystickKnob") != null, "Alavanca visual do joystick ausente")
+
+    # Simula a sequência real de toque e arrasto recebida no Android.
+    var touch_down := InputEventScreenTouch.new()
+    touch_down.index = 3
+    touch_down.position = Vector2(60.0, get_root().get_visible_rect().size.y - 70.0)
+    touch_down.pressed = true
+    player.call("_input", touch_down)
+    var touch_drag := InputEventScreenDrag.new()
+    touch_drag.index = 3
+    touch_drag.position = touch_down.position + Vector2(42.0, 0.0)
+    touch_drag.relative = Vector2(42.0, 0.0)
+    player.call("_input", touch_drag)
+    assert(player.get("move_touch_index") == 3, "Toque inicial do joystick não foi reconhecido")
+    assert(Vector2(player.get("touch_move")).x > 0.5, "Arrasto do joystick não gerou movimento")
+    var touch_up := InputEventScreenTouch.new()
+    touch_up.index = 3
+    touch_up.position = touch_drag.position
+    touch_up.pressed = false
+    player.call("_input", touch_up)
+    assert(player.get("move_touch_index") == -1, "Soltar o joystick não encerrou o toque")
+    assert(Vector2(player.get("touch_move")).length() == 0.0, "Joystick não voltou ao repouso")
 
     assert(player.has_method("toggle_camera"), "Alternância de câmera ausente")
     var initial_camera_mode: bool = player.get("first_person")
@@ -38,8 +58,8 @@ func _run_smoke_test() -> void:
 
     assert(player.has_method("interact"), "Comando de interação ausente")
     assert(player.has_method("toggle_sprint"), "Corrida não foi implementada")
-    player.call("toggle_sprint")
-    assert(player.get("sprint_enabled") == true, "Alternância de corrida não funcionou")
+    scene.call("_on_sprint")
+    assert(player.get("sprint_enabled") == true, "Botão de corrida não acionou o personagem")
     player.set("touch_move", Vector2(1, 0))
     player.call("_physics_process", 0.1)
     assert(player.get("sprinting") == true, "Corrida não ativou durante o movimento")
