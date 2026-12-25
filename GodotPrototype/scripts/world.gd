@@ -214,29 +214,125 @@ func _create_consumable(pos: Vector3, kind: String) -> void:
     add_child(pickup)
 
 func _create_outpost() -> void:
-    var base := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = Vector3(7, 2.8, 5)
-    box.material = _material(Color(0.19, 0.27, 0.34), 0.55)
-    base.mesh = box
-    var ground_y := _height_at(-13, -15)
-    base.position = Vector3(-13, ground_y + 1.4, -15)
-    add_child(base)
+    var outpost := Node3D.new()
+    outpost.name = "PostoAvancadoNexus"
+    var ground_y := _height_at(-13.0, -15.0)
+    outpost.position = Vector3(-13.0, ground_y, -15.0)
+    add_child(outpost)
+
+    var hull_mat := _material(Color(0.105, 0.17, 0.23), 0.62)
+    var armor_mat := _material(Color(0.24, 0.34, 0.40), 0.48)
+    var trim_mat := _material(Color(0.06, 0.56, 0.72), 0.32, Color(0.015, 0.22, 0.34))
+    var glass_mat := _material(Color(0.025, 0.30, 0.42), 0.18, Color(0.01, 0.12, 0.2))
+
+    var foundation := MeshInstance3D.new()
+    foundation.name = "Fundacao"
+    var foundation_mesh := BoxMesh.new()
+    foundation_mesh.size = Vector3(8.2, 0.32, 6.2)
+    foundation_mesh.material = armor_mat
+    foundation.mesh = foundation_mesh
+    foundation.position = Vector3(0.0, 0.16, 0.0)
+    outpost.add_child(foundation)
+
+    var habitat := MeshInstance3D.new()
+    habitat.name = "ModuloHabitavel"
+    var habitat_mesh := BoxMesh.new()
+    habitat_mesh.size = Vector3(6.8, 2.7, 4.8)
+    habitat_mesh.material = hull_mat
+    habitat.mesh = habitat_mesh
+    habitat.position = Vector3(0.0, 1.65, 0.0)
+    outpost.add_child(habitat)
+
     var roof := MeshInstance3D.new()
+    roof.name = "CoberturaBlindada"
     var roof_mesh := BoxMesh.new()
-    roof_mesh.size = Vector3(7.5, 0.35, 5.5)
-    roof_mesh.material = _material(Color(0.08, 0.55, 0.72), 0.35, Color(0.02, 0.25, 0.4))
+    roof_mesh.size = Vector3(7.25, 0.28, 5.25)
+    roof_mesh.material = armor_mat
     roof.mesh = roof_mesh
-    roof.position = Vector3(-13, ground_y + 2.95, -15)
-    add_child(roof)
-    for x in [-15.0, -11.0]:
+    roof.position = Vector3(0.0, 3.08, 0.0)
+    outpost.add_child(roof)
+
+    var entrance := MeshInstance3D.new()
+    entrance.name = "Porta"
+    var entrance_mesh := BoxMesh.new()
+    entrance_mesh.size = Vector3(1.15, 2.0, 0.16)
+    entrance_mesh.material = trim_mat
+    entrance.mesh = entrance_mesh
+    entrance.position = Vector3(0.0, 1.25, -2.49)
+    outpost.add_child(entrance)
+
+    for side in [-1.0, 1.0]:
         var window := MeshInstance3D.new()
+        window.name = "Janela"
         var window_mesh := BoxMesh.new()
-        window_mesh.size = Vector3(0.9, 0.8, 0.12)
-        window_mesh.material = _material(Color(0.05, 0.75, 0.95), 0.2, Color(0.02, 0.5, 0.8))
+        window_mesh.size = Vector3(1.25, 0.82, 0.10)
+        window_mesh.material = glass_mat
         window.mesh = window_mesh
-        window.position = Vector3(x, _height_at(x, -12.43) + 1.7, -12.43)
-        add_child(window)
+        window.position = Vector3(side * 2.05, 1.9, -2.47)
+        outpost.add_child(window)
+
+        var corner_light := MeshInstance3D.new()
+        corner_light.name = "LuzEstrutural"
+        var light_mesh := BoxMesh.new()
+        light_mesh.size = Vector3(0.12, 1.55, 0.12)
+        light_mesh.material = trim_mat
+        corner_light.mesh = light_mesh
+        corner_light.position = Vector3(side * 3.18, 1.85, -2.48)
+        outpost.add_child(corner_light)
+
+    var landing_pad := MeshInstance3D.new()
+    landing_pad.name = "PlataformaDePouso"
+    var pad_mesh := CylinderMesh.new()
+    pad_mesh.top_radius = 3.6
+    pad_mesh.bottom_radius = 3.9
+    pad_mesh.height = 0.22
+    pad_mesh.radial_segments = 32
+    pad_mesh.material = armor_mat
+    landing_pad.mesh = pad_mesh
+    landing_pad.position = Vector3(0.0, 0.13, -7.2)
+    outpost.add_child(landing_pad)
+
+    for i in range(4):
+        var pad_marker := MeshInstance3D.new()
+        pad_marker.name = "MarcadorDePouso"
+        var marker_mesh := BoxMesh.new()
+        marker_mesh.size = Vector3(0.16, 0.035, 1.0)
+        marker_mesh.material = trim_mat
+        pad_marker.mesh = marker_mesh
+        var angle := TAU * float(i) / 4.0
+        pad_marker.position = Vector3(cos(angle) * 2.45, 0.255, -7.2 + sin(angle) * 2.45)
+        pad_marker.rotation.y = -angle
+        outpost.add_child(pad_marker)
+
+    var antenna := MeshInstance3D.new()
+    antenna.name = "AntenaDeComunicacao"
+    var antenna_mesh := CylinderMesh.new()
+    antenna_mesh.top_radius = 0.035
+    antenna_mesh.bottom_radius = 0.07
+    antenna_mesh.height = 2.5
+    antenna_mesh.material = armor_mat
+    antenna.mesh = antenna_mesh
+    antenna.position = Vector3(2.65, 4.45, 1.65)
+    outpost.add_child(antenna)
+
+    var antenna_light := MeshInstance3D.new()
+    antenna_light.name = "Sinalizador"
+    var signal_mesh := SphereMesh.new()
+    signal_mesh.radius = 0.16
+    signal_mesh.height = 0.24
+    signal_mesh.material = trim_mat
+    antenna_light.mesh = signal_mesh
+    antenna_light.position = Vector3(2.65, 5.72, 1.65)
+    outpost.add_child(antenna_light)
+
+    var sign := MeshInstance3D.new()
+    sign.name = "IdentificacaoNexus"
+    var sign_mesh := BoxMesh.new()
+    sign_mesh.size = Vector3(2.1, 0.32, 0.08)
+    sign_mesh.material = trim_mat
+    sign.mesh = sign_mesh
+    sign.position = Vector3(0.0, 2.82, -2.53)
+    outpost.add_child(sign)
 
 func _create_creature(pos: Vector3, body_mat: StandardMaterial3D, eye_mat: StandardMaterial3D) -> void:
     var creature := Node3D.new()
