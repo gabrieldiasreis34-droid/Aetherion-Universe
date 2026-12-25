@@ -456,9 +456,10 @@ func _build_hud() -> void:
     root.add_child(message_label)
     var controls := HBoxContainer.new()
     controls.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-    controls.position = Vector2(-380, -100)
-    controls.size = Vector2(362, 76)
-    controls.add_theme_constant_override("separation", 10)
+    # Mantém os quatro botões na metade direita, sem interceptar a zona do joystick.
+    controls.position = Vector2(-284, -100)
+    controls.size = Vector2(274, 76)
+    controls.add_theme_constant_override("separation", 6)
     root.add_child(controls)
     _add_button(controls, "PULAR", _on_jump)
     _add_button(controls, "USAR", _on_interact)
@@ -489,7 +490,7 @@ func _add_bar(parent: VBoxContainer, caption: String) -> ProgressBar:
 func _add_button(parent: HBoxContainer, caption: String, callback: Callable) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(82, 64)
+    button.custom_minimum_size = Vector2(64, 64)
     button.add_theme_font_size_override("font_size", 15)
     button.pressed.connect(callback)
     parent.add_child(button)
