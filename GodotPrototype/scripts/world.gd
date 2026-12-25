@@ -577,6 +577,9 @@ func _load_game() -> void:
                 _create_crystal(pos, _material(Color(0.08, 0.85, 1.0), 0.3, Color(0.02, 0.55, 0.9)))
             else:
                 _create_consumable(pos, str(item[0]))
+    for child in get_children():
+        if child.name == "BalizaConstruida":
+            child.free()
     beacon_positions.clear()
     var saved_beacons: Array = data.get("beacons", [])
     for item in saved_beacons:
