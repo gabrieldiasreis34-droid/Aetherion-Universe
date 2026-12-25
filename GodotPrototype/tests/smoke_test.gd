@@ -69,6 +69,15 @@ func _run_smoke_test() -> void:
     assert(scene.get("built_structures") == 1, "Contador de construções não atualizou")
     assert(scene.get_node_or_null("BalizaConstruida") != null, "Baliza construída não foi criada")
     assert(scene.get("creature") != null, "Referência da criatura animada ausente")
+    assert(scene.has_method("_save_game") and scene.has_method("_load_game"), "Sistema de salvamento ausente")
+    scene.call("_save_game")
+    inventory["crystal"] = 99
+    scene.call("_load_game")
+    assert(scene.get("inventory")["crystal"] == 0, "Inventário não foi restaurado do salvamento")
+    assert(scene.get("built_structures") == 1, "Estruturas não foram restauradas")
+    assert(scene.get_node_or_null("BalizaConstruida") != null, "Baliza sumiu após carregar")
+    assert(get_nodes_in_group("pickup").size() == 22, "Recursos restantes não foram restaurados")
+    assert(scene.has_method("_update_day_night"), "Ciclo dia-noite ausente")
 
-    print("SMOKE TEST OK: cena, HUD, jogador, fauna, 12 cristais, pulo, câmera, coleta, inventário e construção.")
+    print("SMOKE TEST OK: controles, HUD, coleta, inventário, construção, salvamento, fauna e ciclo dia-noite.")
     quit()
