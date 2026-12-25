@@ -14,7 +14,9 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 - Consumo de frutas para recuperar fome e água para recuperar sede.
 - Coleta de cristais por proximidade e inventário de energia.
 - Construção funcional de uma baliza de sinalização por 3 cristais, com luz própria.
-- Fauna com detalhes adicionais e animação procedural simples (oscilação, rotação e cauda).
+- Fauna com detalhes adicionais, movimento de errância e reação de fuga quando o jogador se aproxima.
+- Ciclo contínuo de dia e noite com rotação e intensidade dinâmica da luz solar.
+- Salvamento automático a cada 15 segundos e ao fechar: posição do jogador, inventário, vida, fome, sede, fôlego, recursos ainda disponíveis, balizas construídas e horário do ciclo.
 - Objetos do cenário posicionados acompanhando a altura do terreno procedural.
 - Renderizador Mobile como padrão para Android; projeto 3D permanece portátil para PC.
 - GitHub Actions importa o projeto e executa a cena em modo headless.
@@ -28,7 +30,7 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 ## Controles
 | Ação | Android | PC |
 |---|---|---|
-| Mover | Arraste na área inferior/esquerda | WASD |
+| Mover | Toque e arraste em qualquer ponto da zona inferior esquerda | WASD |
 | Olhar | Arraste no lado direito | Mouse |
 | Pular | Botão PULAR | Espaço |
 | Interagir/coletar | Botão USAR | E |
@@ -36,7 +38,7 @@ Projeto separado da estrutura Unreal, preservada no repositório. Esta etapa ent
 | Correr | Botão CORRER | Shift ou botão CORRER |
 
 ## Estado e limitações
-Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome, sede, vida e fôlego agora têm efeitos básicos integrados; inventário e consumíveis funcionam durante a sessão, mas ainda não são persistentes. Não há ainda combate, sistema amplo de construção, salvamento, multiplayer ou APK validado. A baliza é a primeira receita de construção funcional; ainda não é um sistema modular de bases. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
+Este é um vertical slice inicial, não o jogo completo. A fauna ainda é decorativa; fome, sede, vida e fôlego agora têm efeitos básicos integrados; inventário, necessidades, posição, recursos coletáveis restantes e balizas construídas são persistidos em `user://aetherion_save.json`. Não há ainda combate, sistema amplo de construção, multiplayer ou APK validado. O salvamento local foi implementado, mas ainda precisa ser verificado em execução real no Android. A baliza é a primeira receita de construção funcional; ainda não é um sistema modular de bases. Os elementos 3D desta etapa são modelos procedurais feitos no próprio Godot, não imagens conceituais externas.
 
 ## Validação
 O workflow .github/workflows/godot-check.yml importa o projeto e inicia a cena em modo headless. A aprovação dessa verificação não substitui teste gráfico e de toque em um aparelho Android real.
