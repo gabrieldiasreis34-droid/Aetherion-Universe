@@ -15,6 +15,12 @@ func _run_smoke_test() -> void:
     assert(scene.get_node_or_null("Ground") != null, "Terreno ausente")
     assert(scene.get_node_or_null("GameHUD") != null, "HUD ausente")
     assert(scene.get_node_or_null("FaunaAlienigena") != null, "Criatura alienígena ausente")
+    var outpost := scene.get_node_or_null("PostoAvancadoNexus")
+    assert(outpost != null, "Posto avançado de Nexus-01 ausente")
+    assert(outpost.get_node_or_null("ModuloHabitavel") != null, "Módulo habitável ausente")
+    assert(outpost.get_node_or_null("PlataformaDePouso") != null, "Plataforma de pouso ausente")
+    assert(outpost.get_node_or_null("AntenaDeComunicacao") != null, "Antena do posto ausente")
+    assert(outpost.get_node_or_null("Porta") != null, "Entrada do posto ausente")
     assert(get_nodes_in_group("pickup").size() == 23, "Quantidade inicial de recursos inesperada")
 
     assert(player.has_method("request_jump"), "Comando de pulo ausente")
