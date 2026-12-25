@@ -92,34 +92,13 @@ func _build_planet() -> void:
         rock.position = Vector3(x, _height_at(x, z) + rock_mesh.radius * 0.48, z)
         rock.scale = Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(0.6, 1.2), rng.randf_range(0.8, 1.5))
         add_child(rock)
-    for i in range(34):
+    for i in range(30):
         var x := rng.randf_range(-58.0, 58.0)
         var z := rng.randf_range(-58.0, 58.0)
-        if Vector2(x, z).length() < 7.0:
+        if Vector2(x, z).length() < 9.0:
             continue
-        var plant := Node3D.new()
-        plant.position = Vector3(x, _height_at(x, z), z)
-        add_child(plant)
-        var stem := MeshInstance3D.new()
-        var stem_mesh := CylinderMesh.new()
-        stem_mesh.top_radius = 0.08
-        stem_mesh.bottom_radius = 0.22
-        stem_mesh.height = rng.randf_range(1.2, 2.8)
-        stem_mesh.material = trunk_mat
-        stem.mesh = stem_mesh
-        stem.position.y = stem_mesh.height * 0.5
-        plant.add_child(stem)
-        var crown := MeshInstance3D.new()
-        var crown_mesh := SphereMesh.new()
-        crown_mesh.radial_segments = 8
-        crown_mesh.rings = 5
-        crown_mesh.radius = rng.randf_range(0.55, 1.0)
-        crown_mesh.height = crown_mesh.radius * 1.6
-        crown_mesh.material = flora_mat
-        crown.mesh = crown_mesh
-        crown.position.y = stem_mesh.height
-        crown.scale = Vector3(0.8, 1.2, 0.8)
-        plant.add_child(crown)
+        var variant := i % 3
+        _create_alien_plant(Vector3(x, _height_at(x, z), z), variant, rng, flora_mat, trunk_mat, glow_mat)
     for i in range(12):
         var angle := TAU * float(i) / 12.0
         var px := cos(angle) * rng.randf_range(12.0, 38.0)
@@ -136,6 +115,54 @@ func _build_planet() -> void:
         _create_consumable(Vector3(water_x, _height_at(water_x, water_z), water_z), "water")
     _create_outpost()
     _create_creature(Vector3(9, _height_at(9, -13), -13), flora_mat, glow_mat)
+
+func _create_alien_plant(pos: Vector3, variant: int, rng: RandomNumberGenerator, flora_mat: StandardMaterial3D, trunk_mat: StandardMaterial3D, glow_mat: StandardMaterial3D) -> void:
+    var plant := Node3D.new()
+    plant.name = "FloraNexus01"
+    plant.position = pos
+    plant.rotation.y = rng.randf_range(0.0, TAU)
+    add_child(plant)
+
+    var stem := MeshInstance3D.new()
+    var stem_mesh := CylinderMesh.new()
+    stem_mesh.top_radius = 0.045 if variant == 1 else 0.09
+    stem_mesh.bottom_radius = 0.18 if variant != 1 else 0.11
+    stem_mesh.height = rng.randf_range(1.5, 2.8) if variant != 2 else 1.15
+    stem_mesh.radial_segments = 7
+    stem_mesh.material = trunk_mat
+    stem.mesh = stem_mesh
+    stem.position.y = stem_mesh.height * 0.5
+    plant.add_child(stem)
+
+    var leaf_count := 5 if variant == 0 else (7 if variant == 1 else 4)
+    for leaf_index in range(leaf_count):
+        var angle := TAU * float(leaf_index) / float(leaf_count)
+        var leaf := MeshInstance3D.new()
+        var leaf_mesh := SphereMesh.new()
+        leaf_mesh.radial_segments = 8
+        leaf_mesh.rings = 5
+        leaf_mesh.radius = 0.55 if variant == 0 else 0.38
+        leaf_mesh.height = leaf_mesh.radius * 1.5
+        leaf_mesh.material = flora_mat
+        leaf.mesh = leaf_mesh
+        var spread := 0.55 if variant != 2 else 0.35
+        leaf.position = Vector3(cos(angle) * spread, stem_mesh.height * (0.58 + 0.12 * sin(angle * 2.0)), sin(angle) * spread)
+        leaf.scale = Vector3(0.55, 0.95, 0.34) if variant == 1 else Vector3(0.8, 0.62, 0.48)
+        leaf.rotation.z = -cos(angle) * 0.42
+        leaf.rotation.x = sin(angle) * 0.42
+        plant.add_child(leaf)
+
+    var pod_count := 2 if variant == 2 else 3
+    for pod_index in range(pod_count):
+        var pod := MeshInstance3D.new()
+        var pod_mesh := SphereMesh.new()
+        pod_mesh.radius = 0.16 if variant == 2 else 0.12
+        pod_mesh.height = pod_mesh.radius * 1.8
+        pod_mesh.material = glow_mat
+        pod.mesh = pod_mesh
+        var angle := TAU * float(pod_index) / float(pod_count) + 0.4
+        pod.position = Vector3(cos(angle) * 0.28, stem_mesh.height * 0.78, sin(angle) * 0.28)
+        plant.add_child(pod)
 
 func _create_crystal(pos: Vector3, mat: StandardMaterial3D) -> void:
     var pickup := Area3D.new()
