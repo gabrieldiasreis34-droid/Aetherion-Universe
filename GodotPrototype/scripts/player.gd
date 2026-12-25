@@ -41,16 +41,20 @@ func _input(event: InputEvent) -> void:
 
     if event is InputEventScreenTouch:
         if event.pressed:
-            var fixed_center := Vector2(90.0, screen_size.y - 90.0)
-            if move_touch_index == -1 and event.position.x < screen_size.x * 0.45 and event.position.distance_to(fixed_center) <= 105.0:
+            # Zona de toque ampliada para telas Android.
+            if move_touch_index == -1 and event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.42:
                 move_touch_index = event.index
-                move_touch_origin = fixed_center
+                move_touch_origin = event.position
                 touch_move = Vector2.ZERO
+                if is_instance_valid(joystick_base):
+                    joystick_base.position = event.position - Vector2(66.0, 66.0)
                 _update_joystick_visual()
         else:
             if event.index == move_touch_index:
                 move_touch_index = -1
                 touch_move = Vector2.ZERO
+                if is_instance_valid(joystick_base):
+                    joystick_base.position = Vector2(24.0, -156.0)
                 _update_joystick_visual()
             if event.index == jump_touch_index:
                 jump_touch_index = -1
