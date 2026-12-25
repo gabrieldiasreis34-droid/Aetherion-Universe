@@ -22,11 +22,23 @@ var inventory_details: Label
 var structures_label: Label
 var inventory_open := false
 var built_structures := 0
+var save_elapsed := 0.0
+var day_cycle_time := 0.0
+var day_cycle_duration := 240.0
+var creature_target := Vector3.ZERO
+var creature_ai_timer := 0.0
+var random_ai := RandomNumberGenerator.new()
+var beacon_positions: Array[Vector3] = []
+var sun_light: DirectionalLight3D
+const SAVE_PATH := "user://aetherion_save.json"
 
 func _ready() -> void:
+    random_ai.randomize()
+    sun_light = get_node_or_null("Sun") as DirectionalLight3D
     _build_planet()
     _build_hud()
-    _show_message("SETOR INICIAL // Explore e colete cristais")
+    _load_game()
+    _show_message("SETOR INICIAL // Progresso salvo automaticamente")
 
 func _process(delta: float) -> void:
     hunger = maxf(0.0, hunger - delta * 0.12)
@@ -43,6 +55,11 @@ func _process(delta: float) -> void:
     inventory_label.text = "ENERGIA: %d cristais" % collected
     structures_label.text = "ESTRUTURAS: %d" % built_structures
     _animate_creature(delta)
+    _update_day_night(delta)
+    save_elapsed += delta
+    if save_elapsed >= 15.0:
+        save_elapsed = 0.0
+        _save_game()
     if message_time > 0.0:
         message_time -= delta
         if message_time <= 0.0:
@@ -199,6 +216,7 @@ func _create_creature(pos: Vector3, body_mat: StandardMaterial3D, eye_mat: Stand
     creature.name = "FaunaAlienigena"
     creature.position = pos
     creature_base_y = pos.y
+    creature_target = pos
     self.creature = creature
     add_child(creature)
     var body := MeshInstance3D.new()
@@ -381,6 +399,7 @@ func _build_beacon_near_player() -> void:
     var location := player.global_position + forward * 3.0
     location.y = _height_at(location.x, location.z)
     _create_beacon(location)
+    beacon_positions.append(location)
     built_structures += 1
     _show_message("Baliza construída! -3 cristais.")
     if inventory_open:
@@ -428,11 +447,35 @@ func _animate_creature(delta: float) -> void:
     if not is_instance_valid(creature):
         return
     creature_phase += delta
-    creature.position.y = creature_base_y + sin(creature_phase * 2.0) * 0.06
-    creature.rotation.y = sin(creature_phase * 0.45) * 0.22
+    creature_ai_timer -= delta
+    var to_player: Vector3 = player.global_position - creature.global_position
+    var flat_to_player := Vector3(to_player.x, 0.0, to_player.z)
+    if flat_to_player.length() < 7.0:
+        creature_target = creature.global_position - flat_to_player.normalized() * 8.0
+        creature_ai_timer = 0.6
+    elif creature_ai_timer <= 0.0 or Vector2(creature_target.x - creature.position.x, creature_target.z - creature.position.z).length() < 1.2:
+        creature_target = creature.position + Vector3(random_ai.randf_range(-7.0, 7.0), 0.0, random_ai.randf_range(-7.0, 7.0))
+        creature_target.x = clampf(creature_target.x, -75.0, 75.0)
+        creature_target.z = clampf(creature_target.z, -75.0, 75.0)
+        creature_ai_timer = random_ai.randf_range(2.0, 4.5)
+    var travel := Vector3(creature_target.x - creature.position.x, 0.0, creature_target.z - creature.position.z)
+    if travel.length() > 0.15:
+        creature.position.x += travel.normalized().x * delta * 1.15
+        creature.position.z += travel.normalized().z * delta * 1.15
+        creature.rotation.y = atan2(-travel.x, -travel.z)
+    creature.position.y = _height_at(creature.position.x, creature.position.z) + sin(creature_phase * 2.0) * 0.06
     for child in creature.get_children():
         if child is MeshInstance3D and child.name == "Tail":
             child.rotation.z = sin(creature_phase * 2.5) * 0.18
+
+func _update_day_night(delta: float) -> void:
+    day_cycle_time = fposmod(day_cycle_time + delta, day_cycle_duration)
+    var phase := day_cycle_time / day_cycle_duration * TAU
+    var daylight := clampf(0.18 + 0.82 * maxf(0.0, sin(phase - PI * 0.5)), 0.12, 1.0)
+    if is_instance_valid(sun_light):
+        sun_light.rotation_degrees.x = -15.0 - sin(phase) * 55.0
+        sun_light.rotation_degrees.y = -28.0 + cos(phase) * 20.0
+        sun_light.light_energy = 0.12 + daylight * 1.35
 
 func _show_message(value: String) -> void:
     message_label.text = value
@@ -471,6 +514,81 @@ func _consume_water() -> void:
     thirst = minf(100.0, thirst + 45.0)
     _show_message("Água consumida. Sede recuperada.")
 
+
+func _save_game() -> void:
+    var available_pickups: Array = []
+    for item in get_tree().get_nodes_in_group("pickup"):
+        if item is Node3D and is_instance_valid(item):
+            var kind := str(item.get_meta("resource_type", "crystal"))
+            var pos: Vector3 = item.position
+            available_pickups.append([kind, pos.x, pos.y, pos.z])
+    var structures: Array = []
+    for pos in beacon_positions:
+        structures.append([pos.x, pos.y, pos.z])
+    var data := {
+        "version": 1,
+        "player_position": [player.global_position.x, player.global_position.y, player.global_position.z],
+        "inventory": inventory,
+        "health": health,
+        "hunger": hunger,
+        "thirst": thirst,
+        "stamina": float(player.get("stamina")),
+        "built_structures": built_structures,
+        "beacons": structures,
+        "pickups": available_pickups,
+        "day_cycle_time": day_cycle_time
+    }
+    var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    if file:
+        file.store_string(JSON.stringify(data))
+        file.close()
+
+func _load_game() -> void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return
+    var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    if file == null:
+        return
+    var parsed: Variant = JSON.parse_string(file.get_as_text())
+    file.close()
+    if not parsed is Dictionary or int(parsed.get("version", 0)) != 1:
+        return
+    var data: Dictionary = parsed
+    var saved_inventory: Variant = data.get("inventory", {})
+    if saved_inventory is Dictionary:
+        for key in ["crystal", "fruit", "water"]:
+            inventory[key] = maxi(0, int(saved_inventory.get(key, 0)))
+    collected = int(inventory["crystal"])
+    health = clampf(float(data.get("health", 100.0)), 0.0, 100.0)
+    hunger = clampf(float(data.get("hunger", 100.0)), 0.0, 100.0)
+    thirst = clampf(float(data.get("thirst", 100.0)), 0.0, 100.0)
+    player.set("stamina", clampf(float(data.get("stamina", 100.0)), 0.0, 100.0))
+    day_cycle_time = float(data.get("day_cycle_time", 0.0))
+    var player_pos: Array = data.get("player_position", [0.0, 1.0, 0.0])
+    if player_pos.size() == 3:
+        player.global_position = Vector3(float(player_pos[0]), float(player_pos[1]), float(player_pos[2]))
+    for item in get_tree().get_nodes_in_group("pickup"):
+        item.free()
+    var saved_pickups: Array = data.get("pickups", [])
+    for item in saved_pickups:
+        if item is Array and item.size() == 4:
+            var pos := Vector3(float(item[1]), float(item[2]), float(item[3]))
+            if str(item[0]) == "crystal":
+                _create_crystal(pos, _material(Color(0.08, 0.85, 1.0), 0.3, Color(0.02, 0.55, 0.9)))
+            else:
+                _create_consumable(pos, str(item[0]))
+    beacon_positions.clear()
+    var saved_beacons: Array = data.get("beacons", [])
+    for item in saved_beacons:
+        if item is Array and item.size() == 3:
+            var pos := Vector3(float(item[0]), float(item[1]), float(item[2]))
+            beacon_positions.append(pos)
+            _create_beacon(pos)
+    built_structures = maxi(int(data.get("built_structures", beacon_positions.size())), beacon_positions.size())
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_CLOSE_REQUEST:
+        _save_game()
 
 func _height_at(x: float, z: float) -> float:
     return terrain_noise.get_noise_2d(x, z) * 3.0
