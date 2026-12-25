@@ -42,19 +42,21 @@ func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
             # Zona de toque ampliada para telas Android.
-            if move_touch_index == -1 and event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.42:
+            if move_touch_index == -1 and event.position.x < screen_size.x * 0.28 and event.position.y > screen_size.y * 0.55:
                 move_touch_index = event.index
                 move_touch_origin = event.position
                 touch_move = Vector2.ZERO
                 if is_instance_valid(joystick_base):
-                    joystick_base.position = event.position - Vector2(66.0, 66.0)
+                    joystick_base.set_anchors_preset(Control.PRESET_TOP_LEFT)
+                    joystick_base.position = event.position - Vector2(52.0, 52.0)
                 _update_joystick_visual()
         else:
             if event.index == move_touch_index:
                 move_touch_index = -1
                 touch_move = Vector2.ZERO
                 if is_instance_valid(joystick_base):
-                    joystick_base.position = Vector2(24.0, -156.0)
+                    joystick_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+                    joystick_base.position = Vector2(16.0, -120.0)
                 _update_joystick_visual()
             if event.index == jump_touch_index:
                 jump_touch_index = -1
@@ -140,8 +142,8 @@ func _build_touch_joystick() -> void:
     joystick_base = Panel.new()
     joystick_base.name = "TouchJoystickBase"
     joystick_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-    joystick_base.position = Vector2(24, -156)
-    joystick_base.size = Vector2(132, 132)
+    joystick_base.position = Vector2(16, -120)
+    joystick_base.size = Vector2(104, 104)
     joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var base_style := StyleBoxFlat.new()
     base_style.bg_color = Color(0.04, 0.12, 0.19, 0.48)
@@ -153,22 +155,22 @@ func _build_touch_joystick() -> void:
 
     joystick_knob = Panel.new()
     joystick_knob.name = "TouchJoystickKnob"
-    joystick_knob.position = Vector2(37, 37)
-    joystick_knob.size = Vector2(58, 58)
+    joystick_knob.position = Vector2(29, 29)
+    joystick_knob.size = Vector2(46, 46)
     joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var knob_style := StyleBoxFlat.new()
     knob_style.bg_color = Color(0.12, 0.62, 0.82, 0.82)
     knob_style.border_color = Color(0.65, 0.92, 1.0, 0.95)
     knob_style.set_border_width_all(2)
-    knob_style.set_corner_radius_all(29)
+    knob_style.set_corner_radius_all(23)
     joystick_knob.add_theme_stylebox_override("panel", knob_style)
     joystick_base.add_child(joystick_knob)
-    joystick_center = Vector2(90.0, get_viewport().get_visible_rect().size.y - 90.0)
+    joystick_center = Vector2(68.0, get_viewport().get_visible_rect().size.y - 68.0)
 
 func _update_joystick_visual() -> void:
     if not is_instance_valid(joystick_knob):
         return
-    joystick_knob.position = Vector2(37, 37) + touch_move * 38.0
+    joystick_knob.position = Vector2(29, 29) + touch_move * 28.0
 
 func request_jump() -> void:
     jump_requested = true
