@@ -226,6 +226,14 @@ func _build_scout_model() -> void:
     _add_suit_piece("Helmet", SphereMesh.new(), Vector3(0, 0.72, 0), Vector3(0.56, 0.58, 0.56), armor)
     _add_suit_piece("Visor", SphereMesh.new(), Vector3(0, 0.76, -0.22), Vector3(0.39, 0.28, 0.18), visor)
     _add_suit_piece("Backpack", BoxMesh.new(), Vector3(0, 0.05, 0.30), Vector3(0.48, 0.62, 0.28), suit)
+    _add_suit_piece("ChestControl", BoxMesh.new(), Vector3(0, -0.03, -0.325), Vector3(0.27, 0.20, 0.045), visor)
+    _add_suit_piece("WaistBelt", BoxMesh.new(), Vector3(0, -0.38, 0), Vector3(0.62, 0.13, 0.48), armor)
+    _add_suit_piece("LifeSupport", CylinderMesh.new(), Vector3(0, 0.10, 0.48), Vector3(0.18, 0.68, 0.18), armor)
+    var status_light := StandardMaterial3D.new()
+    status_light.albedo_color = Color(0.12, 0.92, 1.0)
+    status_light.emission_enabled = true
+    status_light.emission = Color(0.04, 0.65, 0.95)
+    _add_suit_piece("ChestStatusLight", SphereMesh.new(), Vector3(0.19, 0.12, -0.36), Vector3(0.075, 0.075, 0.035), status_light)
     for side in [-1.0, 1.0]:
         _add_suit_piece("Shoulder", SphereMesh.new(), Vector3(side * 0.48, 0.22, 0), Vector3(0.32, 0.32, 0.32), armor)
         _add_suit_piece("Arm", CapsuleMesh.new(), Vector3(side * 0.52, -0.22, -0.02), Vector3(0.22, 0.58, 0.22), suit)
