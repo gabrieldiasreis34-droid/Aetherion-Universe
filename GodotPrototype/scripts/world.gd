@@ -35,6 +35,9 @@ const SAVE_PATH := "user://aetherion_save.json"
 func _ready() -> void:
     random_ai.randomize()
     sun_light = get_node_or_null("Sun") as DirectionalLight3D
+    var multitouch_buttons := preload("res://scripts/multitouch_buttons.gd").new()
+    multitouch_buttons.name = "MultitouchButtonManager"
+    add_child(multitouch_buttons)
     _build_planet()
     _build_hud()
     _load_game()
